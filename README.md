@@ -10,13 +10,14 @@ Situs portofolio Naufal Rashendria Syairianto, mahasiswa Politeknik Elektronika 
 | --- | --- | --- |
 | [MyLaundry](https://github.com/naufalrashendria/MyLaundry) | Laravel, Tailwind | Aplikasi laundry dengan tiga peran: admin, karyawan, dan pelanggan |
 | [POS Naufal App](https://github.com/naufalrashendria/projek-aplikasi) | Python, Kivy, Firebase | Kasir Android dengan stok produk, scan barcode, dan cetak struk |
+| [Flex Mansion](public/images/projects/flexmansion.webp) | Aplikasi web internal | Sistem pengelolaan toko, HR, dan keuangan perusahaan (hanya gambar) |
 | Portofolio ini | Laravel, Tailwind, WebGL | Situs satu halaman dengan foto yang digambar ulang dari partikel WebGL |
 
 ## Teknologi situs ini
 
 - Laravel 13 (PHP 8.3+)
 - Tailwind CSS 4 dan Vite
-- React 19 untuk galeri proyek dan latar animasi
+- React 19 untuk latar animasi
 - Lenis untuk smooth scroll
 
 ## Menjalankan di komputer sendiri

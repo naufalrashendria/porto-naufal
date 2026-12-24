@@ -43,25 +43,6 @@ if (ribbonHost && !reduce) {
         .catch(() => {}), 1500); // chunk failed to load: the CSS glow stays
 }
 
-// Originkit Coverflow Gallery in "Proyek", loaded when the section gets near (React shares the ribbon's chunk).
-// The host starts hidden, so the section is observed; until it mounts the projects show as a plain list.
-const galleryHost = document.getElementById('project-gallery');
-if (galleryHost) {
-    const galleryObserver = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        galleryObserver.disconnect();
-        import('./project-gallery.jsx')
-            .then(({ mountProjectGallery }) => mountProjectGallery(galleryHost, {
-                reduce,
-                dots: [...document.querySelectorAll('#project-dots button')],
-                panels: [...document.querySelectorAll('#project-list > li')],
-                list: document.getElementById('project-list'),
-            }))
-            .catch(() => {}); // the plain list stays
-    }, { rootMargin: '50% 0px' });
-    galleryObserver.observe(document.getElementById('works'));
-}
-
 // The portrait in "Tentang" as ~30k particles drawn by WebGL in a single call. They fly in the first time
 // the section is reached, scatter and fade as it scrolls out of view either way and reassemble as it comes
 // back (pure functions of time and scroll), and bulge away from the pointer. The CPU only updates uniforms.
@@ -305,7 +286,8 @@ const frame = (time) => {
     lenis?.raf(time);
     const particlesMoving = photo?.renderParticles?.() ?? false;
     const cursorBusy = !reduce && !coarsePointer && moveCursor();
-    running = particlesMoving || cursorBusy || !!lenis?.isScrolling;
+    const previewBusy = movePreview();
+    running = particlesMoving || cursorBusy || previewBusy || !!lenis?.isScrolling;
     if (running) requestAnimationFrame(frame);
 };
 ['scroll', 'wheel', 'touchmove', 'keydown'].forEach((event) => addEventListener(event, wake, { passive: true }));
@@ -343,6 +325,73 @@ const moveCursor = () => {
     return Math.abs(ch.x - ptr.x) + Math.abs(ch.y - ptr.y) + Math.abs(ch.o - (hover ? 1 : 0)) > .2;
 };
 
+
+// "Proyek": hovering a cover shows a panel that trails the pointer while a ring counts down, then the detail dialog
+// opens. A click, tap or Enter opens it right away; without JS the card is a plain link.
+const detail = document.getElementById('project-detail');
+const preview = document.getElementById('project-preview');
+const previewPanel = preview.querySelector('.preview-panel');
+const previewRing = preview.querySelector('.preview-ring');
+const previewCount = document.getElementById('preview-count');
+const previewSeconds = 3;
+const pp = { x: 0, y: 0 }, pr = { x: 0, y: 0 };
+let countdown = null;
+let detailClosedAt = -Infinity;
+const hidePreview = () => {
+    countdown?.cancel();
+    countdown = null;
+    document.documentElement.classList.remove('previewing');
+};
+const openDetail = (card) => {
+    hidePreview();
+    if (detail.open) return;
+    const text = (selector) => card.querySelector(selector).textContent;
+    const image = document.getElementById('detail-image');
+    image.src = card.querySelector('img').src;
+    image.alt = card.querySelector('img').alt;
+    image.style.background = card.dataset.color;
+    document.getElementById('detail-title').textContent = text('h3');
+    document.getElementById('detail-meta').textContent = text('[data-meta]');
+    document.getElementById('detail-desc').textContent = text('[data-desc]');
+    const link = document.getElementById('detail-link');
+    link.href = card.href;
+    link.textContent = card.host === location.host ? 'Buka gambar penuh ↗' : 'Buka GitHub ↗';
+    lenis?.stop();
+    detail.showModal();
+    detail.scrollTop = 0;
+};
+detail.addEventListener('close', () => { detailClosedAt = performance.now(); lenis?.start(); });
+detail.addEventListener('click', (event) => { if (event.target === detail) detail.close(); }); // the backdrop
+document.querySelectorAll('[data-project]').forEach((card, index) => {
+    card.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return; // still a normal link for a new tab
+        event.preventDefault();
+        openDetail(card);
+    });
+    if (reduce || coarsePointer) return;
+    const cover = card.querySelector('[data-cover]');
+    cover.addEventListener('pointerenter', (event) => {
+        // closing the dialog over a cover counts as entering it: don't start over and reopen
+        if (event.pointerType !== 'mouse' || performance.now() - detailClosedAt < 400) return;
+        const root = document.documentElement;
+        if (!root.classList.contains('previewing')) { pp.x = pr.x = event.clientX; pp.y = pr.y = event.clientY; }
+        root.classList.add('previewing');
+        preview.style.setProperty('--index', index);
+        countdown = document.getElementById('preview-arc').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], previewSeconds * 1000);
+        countdown.onfinish = () => openDetail(card);
+        wake();
+    });
+    cover.addEventListener('pointerleave', hidePreview);
+});
+const movePreview = () => {
+    if (!countdown) return false;
+    pp.x = lerp(pp.x, ptr.x, .1); pp.y = lerp(pp.y, ptr.y, .1);
+    pr.x = lerp(pr.x, ptr.x, .22); pr.y = lerp(pr.y, ptr.y, .22);
+    previewPanel.style.translate = `${pp.x}px ${pp.y}px`;
+    previewRing.style.translate = `${pr.x}px ${pr.y}px`;
+    previewCount.textContent = Math.max(1, Math.ceil(previewSeconds - (countdown.currentTime ?? 0) / 1000));
+    return true;
+};
 
 // Fade-up reveal for blocks as they enter the viewport
 // blocks already on screen (reload or a #works link) stay visible instead of blinking out and fading back in

@@ -25,16 +25,20 @@
     $email = 'naufalrashendria@gmail.com';
     $links = ['GitHub' => 'https://github.com/naufalrashendria', 'LinkedIn' => '', 'Instagram' => '', 'CV (PDF)' => ''];
     $manifesto = 'Halo, saya Naufal. Saat ini saya kuliah di Politeknik Elektronika Negeri Surabaya (PENS), setelah lulus dari jurusan TKJ di SMKN 1 Kota Kediri. Sekarang saya fokus membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python, dari tampilan sampai database.';
+    // Nama, teknologi, tahun, jenis, gambar, penjelasan, link, warna latar panel pratinjau.
     $works = [
+        ['Flex Mansion', 'Toko • HR • Finance', '2026', 'Aplikasi web internal', '/images/projects/flexmansion.webp',
+            'Sistem untuk mengelola perusahaan Flex Mansion dalam satu dashboard: stok, penjualan, customer, dan komisi toko, data karyawan dan kehadiran, sampai pengeluaran dan laba rugi. Aplikasinya bersifat internal, jadi hanya bisa dilihat lewat gambar.',
+            '/images/projects/flexmansion.webp', '#c9a86a'],
         ['MyLaundry', 'Laravel • Tailwind', '2026', 'Aplikasi web', '/images/projects/mylaundry.svg',
             'Aplikasi laundry dengan tiga peran: admin & karyawan mengelola layanan dan transaksi, pelanggan membuat dan membatalkan pesanan.',
-            'https://github.com/naufalrashendria/MyLaundry'],
+            'https://github.com/naufalrashendria/MyLaundry', '#1f8f9e'],
         ['POS Naufal App', 'Python • Kivy • Firebase', '2026', 'Aplikasi mobile', '/images/projects/pos-naufal.svg',
             'Aplikasi kasir Android: login, katalog & stok produk, scan barcode, keranjang, dan cetak struk ke printer thermal.',
-            'https://github.com/naufalrashendria/projek-aplikasi'],
+            'https://github.com/naufalrashendria/projek-aplikasi', '#5b7a1c'],
         ['Portofolio Ini', 'Laravel • Tailwind • WebGL', '2026', 'Website', '/images/projects/portofolio.webp',
             'Situs yang sedang kamu buka. Foto di bagian Tentang digambar ulang dari puluhan ribu partikel WebGL.',
-            'https://github.com/naufalrashendria'],
+            'https://github.com/naufalrashendria', '#2f5d4a'],
     ];
     // Perusahaan, posisi, periode, cerita singkat. Periode dan cerita yang kosong tidak ditampilkan.
     $experiences = [
@@ -46,7 +50,6 @@
         'HTML5' => 'html5', 'JavaScript' => 'javascript', 'Tailwind CSS' => 'tailwindcss', 'PHP' => 'php',
         'Laravel' => 'laravel', 'Python' => 'python', 'Firebase' => 'firebase', 'GitHub' => 'github',
     ];
-    $slides = array_map(fn (array $work): array => ['image' => ['src' => $work[4], 'alt' => 'Sampul '.$work[0]], 'title' => $work[0]], $works);
     // Splits a title into letters that rise one by one (.letter in app.css); $start continues the stagger of a previous part.
     $letters = function (string $text, int $start = 0): string {
         return implode(' ', array_map(function (string $word) use (&$start): string {
@@ -145,32 +148,26 @@
                 @for ($i = 0; $i < 6; $i++)<span class="flex shrink-0 items-center">{!! $letters('Proyek') !!}<span class="mx-[.25em] size-[.32em] rounded-full bg-[var(--accent)]"></span>{!! $letters('pilihan', 6) !!}<span class="mx-[.25em] size-[.32em] rounded-full bg-[var(--accent)]"></span></span>@endfor
             </span>
         </h2>
-        {{-- Originkit Coverflow Gallery (React), mounted by app.js from data-slides. It drives the buttons and the detail
-             panel below; without JS both stay hidden and every project shows as a plain list. --}}
-        <div id="project-gallery" hidden data-hover role="region" aria-label="Galeri sampul proyek" data-slides="{{ json_encode($slides) }}" class="mx-auto h-[360px] max-w-[1280px] sm:h-[480px]"></div>
-        <div id="project-dots" hidden class="mt-2 flex justify-center gap-2">
-            @foreach ($works as $i => $work)
-                <button type="button" aria-label="Tampilkan {{ $work[0] }}" class="micro-label min-h-10 rounded-full border border-[#ecece426] px-4 !text-[#ecece499] transition-colors duration-300 hover:border-[var(--accent)] hover:!text-[var(--fg)] aria-[current=true]:border-[var(--accent)] aria-[current=true]:!text-[var(--accent)]">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</button>
-            @endforeach
-        </div>
-        <ol id="project-list" class="mx-auto mt-10 max-w-[1280px] px-6 md:mt-14 md:px-10" aria-label="Daftar proyek">
-            @foreach ($works as $i => [$name, $tags, $year, $category, $image, $desc, $url])
-                <li data-reveal style="--d:{{ $i * .08 }}s">
-                    <a href="{{ $url }}" target="_blank" rel="noopener" class="group grid gap-3 border-t border-[#ecece426] py-6 md:grid-cols-12 md:items-baseline md:gap-6 md:py-8">
-                        <span class="font-mono text-xs text-[#ecece4b3] md:col-span-1">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</span>
-                        <div class="md:col-span-6">
-                            <h3 class="text-2xl font-semibold tracking-tight transition-colors group-hover:text-[var(--accent)] md:text-3xl">{{ $name }} <span aria-hidden="true" class="inline-block text-xl transition-transform duration-300 group-hover:-rotate-45">→</span><span class="sr-only"> (GitHub, tab baru)</span></h3>
-                            <p class="mt-2 max-w-lg text-sm leading-relaxed text-[#ecece499] md:text-base">{{ $desc }}</p>
+        {{-- wide and narrow cards alternate per row: 7/5, then 5/7 --}}
+        <ol class="mx-auto grid max-w-[1280px] gap-x-6 gap-y-14 px-6 md:grid-cols-12 md:gap-y-20 md:px-10" aria-label="Daftar proyek">
+            @foreach ($works as $i => [$name, $tags, $year, $category, $image, $desc, $url, $color])
+                <li data-reveal style="--d:{{ $i % 2 * .12 }}s" class="{{ in_array($i % 4, [0, 3]) ? 'md:col-span-7' : 'md:col-span-5' }}">
+                    <a href="{{ $url }}" target="_blank" rel="noopener" data-project data-color="{{ $color }}" class="group block">
+                        <div data-cover class="relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#ecece426] transition-colors duration-300 group-hover:border-[var(--accent)] md:aspect-auto md:h-[420px]">
+                            <img src="{{ $image }}" alt="Tampilan {{ $name }}" loading="lazy" class="h-full w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none">
+                            <span class="micro-label absolute bottom-4 right-4 rounded-full bg-[var(--accent)] px-4 py-2.5 !text-[var(--bg)]">Lihat detail</span>
                         </div>
-                        <div class="flex flex-col gap-3 md:col-span-5 md:items-end">
-                            <span class="font-mono text-[11px] uppercase tracking-[.18em] text-[#ecece4b3]">{{ $category }} · {{ $year }}</span>
-                            <div class="flex flex-wrap gap-2 md:justify-end">@foreach (preg_split('/\s*\x{2022}\s*/u', $tags) as $t)<span class="rounded-full border border-[#ecece425] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#ecece4cc]">{{ $t }}</span>@endforeach</div>
+                        <div class="mt-5 flex items-baseline justify-between gap-4">
+                            <h3 class="text-2xl font-semibold tracking-tight transition-colors group-hover:text-[var(--accent)] md:text-3xl">{{ $name }}</h3>
+                            <span class="shrink-0 font-mono text-xs text-[#ecece4b3]">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</span>
                         </div>
+                        <p data-meta class="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#ecece4b3]">{{ $category }} · {{ $year }} · {{ str_replace(' • ', ', ', $tags) }}</p>
+                        <p data-desc class="mt-3 max-w-lg text-sm leading-relaxed text-[#ecece499] md:text-base">{{ $desc }}</p>
                     </a>
                 </li>
             @endforeach
         </ol>
-        <div class="mx-auto max-w-[1280px] px-6 md:px-10">
+        <div class="mx-auto mt-14 max-w-[1280px] px-6 md:mt-20 md:px-10">
             <a href="https://github.com/naufalrashendria" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center border-b border-[#ecece440] text-base transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">Repo lainnya di GitHub ↗</a>
         </div>
     </section>
@@ -248,6 +245,30 @@
         <a href="#top" class="hover:!text-[var(--accent)]">Kembali ke atas ↑</a>
     </div>
 </footer>
+{{-- Project preview: follows the pointer over a cover while the ring counts down to the detail dialog (app.js) --}}
+<div id="project-preview" aria-hidden="true">
+    <div class="preview-panel">
+        <div class="preview-strip">
+            @foreach ($works as $work)
+                <div class="grid h-full place-items-center" style="background:{{ $work[7] }}"><img src="{{ $work[4] }}" alt="" loading="lazy" class="max-h-[240px] w-[300px] rounded-xl object-contain"></div>
+            @endforeach
+        </div>
+    </div>
+    <div class="preview-ring">
+        <svg viewBox="0 0 80 80" class="absolute inset-0 -rotate-90" fill="none" stroke="currentColor" stroke-width="3"><circle cx="40" cy="40" r="35" opacity=".2"/><circle id="preview-arc" cx="40" cy="40" r="35" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+        <span id="preview-count" class="text-2xl font-bold tabular-nums">3</span>
+    </div>
+</div>
+<dialog id="project-detail" aria-labelledby="detail-title" data-lenis-prevent class="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-32px))] overflow-y-auto rounded-3xl border border-[#ecece426] bg-[#151611] text-[var(--fg)] backdrop:bg-black/75">
+    <form method="dialog" class="sticky top-0 z-10 h-0 text-right"><button class="micro-label mr-4 mt-4 min-h-11 rounded-full bg-[var(--bg)] px-5 !text-[var(--fg)] transition-colors hover:!text-[var(--accent)]">Tutup ✕</button></form>
+    <img id="detail-image" alt="" class="max-h-[58dvh] w-full object-contain">
+    <div class="p-6 md:p-10">
+        <h3 id="detail-title" class="text-3xl font-bold tracking-tight md:text-5xl"></h3>
+        <p id="detail-meta" class="mt-3 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#ecece4b3]"></p>
+        <p id="detail-desc" class="mt-5 max-w-2xl leading-relaxed text-[#ecece4cc] md:text-lg"></p>
+        <a id="detail-link" target="_blank" rel="noopener" class="micro-label mt-7 inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 !text-[var(--bg)] transition-colors hover:bg-[var(--fg)]"></a>
+    </div>
+</dialog>
 <div id="cursor-halo" aria-hidden="true"></div>
 <div id="cursor-dot" aria-hidden="true"></div>
 </body>
