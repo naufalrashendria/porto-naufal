@@ -39,7 +39,7 @@
     // Perusahaan, posisi, periode, cerita singkat. Periode dan cerita yang kosong tidak ditampilkan.
     $experiences = [
         ['PT Ordo Teknologi Karya', 'Web Developer (Magang)', 'Jan 2026 – Jun 2026',
-            '[CONTOH] Membantu tim mengembangkan aplikasi web dengan Laravel dan Tailwind. Saya membuat tampilan halaman dari desain, menghubungkannya ke database, dan memperbaiki bug. Di sini saya belajar bekerja dalam tim dan menulis kode yang mudah dilanjutkan orang lain.'],
+            'Membantu tim mengembangkan aplikasi web dengan Laravel dan Tailwind. Saya membuat tampilan halaman dari desain, menghubungkannya ke database, dan memperbaiki bug. Di sini saya belajar bekerja dalam tim dan menulis kode yang mudah dilanjutkan orang lain.'],
     ];
     // Nama skill => nama file ikon di public/images/skills (ikon dari simpleicons.org).
     $skills = [
