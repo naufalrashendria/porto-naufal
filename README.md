@@ -1,6 +1,6 @@
 # Portofolio Naufal
 
-Situs portofolio Naufal Rashendria Syairianto, siswa TKJ di SMKN 1 Kota Kediri yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.
+Situs portofolio Naufal Rashendria Syairianto, mahasiswa Politeknik Elektronika Negeri Surabaya (PENS) dan lulusan TKJ SMKN 1 Kota Kediri yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.
 
 ![Tampilan situs portofolio](public/images/projects/portofolio.webp)
 

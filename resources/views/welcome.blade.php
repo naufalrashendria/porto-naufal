@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Naufal Rashendria Syairianto | Web Developer</title>
-    <meta name="description" content="Portofolio Naufal, pelajar yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
+    <meta name="description" content="Portofolio Naufal, mahasiswa PENS yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
     <meta name="theme-color" content="#0e0f0c">
     <meta property="og:title" content="Naufal Rashendria Syairianto | Web Developer">
-    <meta property="og:description" content="Portofolio Naufal, pelajar yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
+    <meta property="og:description" content="Portofolio Naufal, mahasiswa PENS yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
     <meta property="og:image" content="{{ asset('images/naufal.webp') }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
@@ -24,7 +24,7 @@
     // Data diri: isi yang kosong. Link yang kosong tidak ditampilkan.
     $email = 'naufalrashendria@gmail.com';
     $links = ['GitHub' => 'https://github.com/naufalrashendria', 'LinkedIn' => '', 'Instagram' => '', 'CV (PDF)' => ''];
-    $manifesto = 'Halo, saya Naufal, siswa TKJ di SMKN 1 Kota Kediri. Saya pernah magang sebagai web developer di PT Ordo Teknologi Karya, dan sudah membuat aplikasi laundry dengan tiga peran pengguna dan kasir Android yang bisa scan barcode sampai cetak struk.';
+    $manifesto = 'Halo, saya Naufal. Saat ini saya kuliah di Politeknik Elektronika Negeri Surabaya (PENS), setelah lulus dari jurusan TKJ di SMKN 1 Kota Kediri. Sekarang saya fokus membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python, dari tampilan sampai database.';
     $works = [
         ['MyLaundry', 'Laravel • Tailwind', '2026', 'Aplikasi web', '/images/projects/mylaundry.svg',
             'Aplikasi laundry dengan tiga peran: admin & karyawan mengelola layanan dan transaksi, pelanggan membuat dan membatalkan pesanan.',
