@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+
+
+
+:root { --bg: #0e0f0c; --fg: #ecece4; --accent: #c9ec22; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: 'Bricolage Grotesque', system-ui, sans-serif; overflow-x: hidden; }
+.portrait-particles { position: absolute; pointer-events: none; } /* size and offset set in app.js */
+/* Photo stays in the DOM for alt text and sampling; particles replace it visually once drawn */
+#portrait.has-particles .portrait-image { opacity: 0; }
+::selection { background: var(--accent); color: var(--bg); }
+.project-showcase { background: #151611; color: var(--fg); }
+.micro-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.micro-label { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; }
+/* sections take focus after an anchor jump (keyboard continues from there) but need no ring */
+section[tabindex="-1"]:focus { outline: none; }
+/* keeps section labels clear of the fixed nav, for native hash jumps and Lenis glides alike */
+section[id] { scroll-margin-top: 72px; }
+/* the gallery root sets an inline outline:none; keyboard users still need to see where focus is */
+#project-gallery > div:focus-visible { outline: 2px solid var(--fg) !important; outline-offset: -4px; }
+#hero-ribbon canvas { animation: fadeIn 1.2s ease-out both; } /* mounts after load, over the CSS glow */
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* hidden only once app.js runs (.js-reveal), so a failed script never leaves sections invisible */
+.js-reveal [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1), background-color .4s ease-out; transition-delay: var(--d, 0s), var(--d, 0s), 0s; }
+.js-reveal [data-reveal].in { opacity: 1; transform: none; }
+/* section titles: the letters rise out of a clipped word instead of the whole block fading up */
+.js-reveal [data-reveal="letters"] { opacity: 1; transform: none; }
+.letters { display: inline-block; white-space: nowrap; clip-path: inset(-.1em -.1em -.2em); } /* room for descenders */
+.letter { display: inline-block; transition: transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i) * .03s); }
+.js-reveal [data-reveal="letters"]:not(.in) .letter { transform: translateY(135%); }
+.hero-in { animation: heroIn 1.4s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0s); }
+@keyframes heroIn { from { opacity: 0; transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) { .hero-in { animation: none; } } /* app.js skips .js-reveal there */
+/* scroll-linked, no JS; browsers without scroll timelines show the full text and a still title */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .manifesto { view-timeline: --manifesto; }
+        .manifesto > span { animation: wordLight linear both; animation-timeline: --manifesto; animation-range: cover calc(20% + var(--p) * 28%) cover calc(26% + var(--p) * 28%); }
+        .title-track { animation: titleSlide linear both; animation-timeline: view(); }
+    }
+}
+@keyframes wordLight { from { opacity: .2; } }
+@keyframes titleSlide { to { transform: translateX(calc(-100% / 6)); } }
+
+
+
+#cursor-dot, #cursor-halo, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; border-radius: 9999px; mix-blend-mode: difference; will-change: transform; }
+#cursor-dot { width: 6px; height: 6px; background: var(--accent); z-index: 9999; }
+#cursor-halo { width: 44px; height: 44px; border: 1px solid var(--accent); background: #c9ec221f; z-index: 9998; opacity: 0; }
+.cursor-ring { border: 1px solid var(--accent); z-index: 9997; width: 10px; height: 10px; margin: -5px 0 0 -5px; animation: ring .9s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s); }
+@keyframes ring { from { transform: scale(.2); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
+/* Custom cursor only when JS enabled it (.js-cursor), so a failed script never hides the system cursor */
+@media (pointer: fine) { .js-cursor body, .js-cursor a, .js-cursor button, .js-cursor [data-hover] { cursor: none; } .js-cursor #project-gallery * { cursor: none !important; } } /* gallery cards set an inline cursor */
+html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: none; }
+@media (pointer: coarse) { #cursor-dot, #cursor-halo, .cursor-ring { display: none; } }
+
+/* "My Skills": hovering wipes an inverted copy with the name over the icon; app.js animates it from the pointer's side */
+.skill-icon { width: 64px; height: 64px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+.skill-wipe { clip-path: polygon(0 0, 100% 0, 0 0, 0 100%); }
+@media (hover: hover) {
+    .skill:hover .skill-wipe { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+    .skill-name { position: absolute; opacity: 0; } /* still read by screen readers; touch screens show it */
+}
+
+/* Menu: the panel grows out of the toggle button (clip-path starts as the button's outline), links tip up one by one */
+#menu-panel { scrollbar-width: none; visibility: hidden; clip-path: inset(10px 10px calc(100% - 50px) calc(100% - 110px) round 25px); transition: clip-path .75s cubic-bezier(.76,0,.24,1) .15s, visibility 0s .9s; }
+#menu.open #menu-panel { visibility: visible; clip-path: inset(0 round 25px); transition-delay: 0s; }
+.menu-link { opacity: 0; transform: perspective(120px) translate(-20px, 80px) rotateX(90deg); transform-origin: bottom; transition: opacity .3s, transform 0s .3s, color .3s; }
+#menu.open .menu-link { opacity: 1; transform: none; transition: opacity .35s calc(.35s + var(--i) * .08s), transform .65s cubic-bezier(.215,.61,.355,1) calc(.35s + var(--i) * .08s), color .3s; }
+.menu-slider { display: block; height: 100%; transition: transform .5s cubic-bezier(.76,0,.24,1); }
+#menu.open .menu-slider { transform: translateY(-100%); }
+.menu-slider > span { position: relative; display: grid; height: 100%; place-items: center; overflow: hidden; line-height: 40px; }
+.menu-slider > span::before { content: attr(data-text); position: absolute; inset: 0; background: var(--fg); transform: translateY(100%); transition: transform .5s cubic-bezier(.76,0,.24,1); }
+@media (hover: hover) { #menu-toggle:hover .menu-slider > span::before { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #menu-panel, .menu-link, #menu.open .menu-link, .menu-slider, .menu-slider > span::before { transition: none; } }
+
+/* Hero: the name runs across the photo and the two roles take turns; reduced motion gets a still name and both roles */
+.role + .role { margin-top: 20px; }
+@media (prefers-reduced-motion: no-preference) {
+    .name-track { animation: nameSlide 40s linear infinite; }
+    .roles { display: grid; }
+    .role { grid-area: 1 / 1; animation: roleTurn 8s infinite both; }
+    .role + .role { margin-top: 0; animation-delay: 4s; }
+}
+@keyframes nameSlide { to { transform: translateX(-50%); } }
+@keyframes roleTurn { 0% { opacity: 0; transform: translateY(16px); } 6%, 46% { opacity: 1; transform: none; } 52%, 100% { opacity: 0; transform: translateY(-16px); } }
+
+/* Solid strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the ribbon uncut there */
+.site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, var(--bg) 68%, transparent); }
+@supports (animation-timeline: scroll()) {
+    .site-header::before { animation: fadeIn linear both; animation-timeline: scroll(); animation-range: 40svh 85svh; }
+}
