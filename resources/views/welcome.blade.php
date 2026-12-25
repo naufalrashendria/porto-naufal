@@ -202,19 +202,26 @@
                 <span class="sr-only">My Skills</span>
                 <span aria-hidden="true">{!! $letters('My Skills') !!}</span>
             </h2>
-            <ul class="grid grid-cols-2 border-l border-t border-[#ecece426] md:grid-cols-4">
-                @foreach ($skills as $name => $icon)
-                    <li data-reveal style="--d:{{ $loop->index * .05 }}s;--icon:url('/images/skills/{{ $icon }}.svg')" class="skill relative flex h-40 flex-col items-center justify-center gap-4 border-b border-r border-[#ecece426] md:h-60">
-                        <span aria-hidden="true" class="skill-icon opacity-70"></span>
-                        <span class="skill-name text-base font-semibold">{{ $name }}</span>
-                        <div aria-hidden="true" class="skill-wipe absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[var(--fg)] text-[var(--bg)]"><span class="skill-icon"></span><span class="text-lg font-semibold">{{ $name }}</span></div>
-                    </li>
-                @endforeach
-            </ul>
+        </div>
+        <div class="grid grid-cols-1 gap-4 md:gap-6" style="font-size:clamp(24px,3.6vw,48px)">
+            @foreach (array_chunk($skills, 4, true) as $row)
+                <div data-reveal style="--d:{{ $loop->index * .12 }}s" class="skill-row flex">
+                    {{-- 4 copies, each sliding by its own width, so the loop has no gap on wide screens --}}
+                    @for ($i = 0; $i < 4; $i++)
+                        <ul @if ($i) aria-hidden="true" @endif class="skill-set flex gap-4 pr-4 md:gap-6 md:pr-6">
+                            @foreach ($row as $name => $icon)
+                                <li style="--icon:url('/images/skills/{{ $icon }}.svg')" class="flex items-center gap-[.5em] whitespace-nowrap rounded-full border border-[#ecece440] px-[.9em] py-[.55em] font-semibold leading-none tracking-tight transition-colors duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--bg)]">
+                                    <span aria-hidden="true" class="skill-icon"></span>{{ $name }}
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endfor
+                </div>
+            @endforeach
         </div>
     </section>
 
-    <section id="contact" class="border-t border-[#ecece41f]">
+    <section id="contact" class="overflow-x-clip border-t border-[#ecece41f]">
         <div class="mx-auto grid max-w-[1280px] gap-14 px-6 py-20 md:grid-cols-12 md:gap-10 md:px-10 md:py-28">
             <div class="md:col-span-7">
                 <h2 data-reveal="letters" class="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight md:text-5xl">
@@ -224,16 +231,31 @@
                 <div data-reveal style="--d:.2s" class="mt-8 flex flex-wrap items-center gap-3">
                     <a href="mailto:{{ $email }}" class="micro-label inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 !text-[var(--bg)] transition-colors duration-300 hover:bg-[var(--fg)] hover:!text-[var(--bg)]">Kirim email</a>
                 </div>
-            </div>
-            <ul data-reveal style="--d:.25s" class="self-center md:col-span-5">
-                <li><a href="mailto:{{ $email }}" class="group flex items-center justify-between gap-4 border-t border-[#ecece426] py-4">
-                    <span class="micro-label !text-[#ecece499]">Email</span><span class="truncate text-sm transition-colors group-hover:text-[var(--accent)] md:text-base">{{ $email }} <span class="inline-block transition-transform duration-300 group-hover:-rotate-45">→</span></span></a></li>
-                @foreach (array_filter($links) as $label => $url)
-                    <li><a href="{{ $url }}" target="_blank" rel="noopener" class="group flex items-center justify-between gap-4 border-t border-[#ecece426] py-4">
-                        <span class="micro-label !text-[#ecece499]">{{ $label }}</span><span class="truncate text-sm transition-colors group-hover:text-[var(--accent)] md:text-base">{{ '@'.basename($url) }} <span class="inline-block transition-transform duration-300 group-hover:-rotate-45">→</span></span></a></li>
-                @endforeach
+                <ul data-reveal style="--d:.25s" class="mt-12 md:mt-16">
+                    <li><a href="mailto:{{ $email }}" class="group flex items-center justify-between gap-4 border-t border-[#ecece426] py-4">
+                        <span class="micro-label !text-[#ecece499]">Email</span><span class="truncate text-sm transition-colors group-hover:text-[var(--accent)] md:text-base">{{ $email }} <span class="inline-block transition-transform duration-300 group-hover:-rotate-45">→</span></span></a></li>
+                    @foreach (array_filter($links) as $label => $url)
+                        <li><a href="{{ $url }}" target="_blank" rel="noopener" class="group flex items-center justify-between gap-4 border-t border-[#ecece426] py-4">
+                            <span class="micro-label !text-[#ecece499]">{{ $label }}</span><span class="truncate text-sm transition-colors group-hover:text-[var(--accent)] md:text-base">{{ '@'.basename($url) }} <span class="inline-block transition-transform duration-300 group-hover:-rotate-45">→</span></span></a></li>
+                    @endforeach
 
-            </ul>
+                </ul>
+            </div>
+            {{-- ID card on a strap from the section's top edge; app.js makes it swing and draggable, without JS it hangs still --}}
+            <div id="lanyard" class="relative z-10 order-first -mt-20 h-[570px] md:order-none md:col-span-5 md:-mt-28">
+                <svg aria-hidden="true" class="lanyard-strap"><path d="M0 0V160" stroke="var(--accent)" stroke-width="22"/><path d="M0 0V160" stroke="var(--bg)" stroke-width="2" stroke-dasharray="10 7"/></svg>
+                <div class="lanyard-card" data-hover>
+                    <svg aria-hidden="true" viewBox="0 0 40 60" width="40" height="60" fill="none" stroke="#a3a59b" stroke-width="4" class="absolute left-1/2 top-0 z-10 -translate-x-1/2"><rect x="5" y="-4" width="30" height="12" rx="5"/><path d="M20 8v12"/><rect x="13" y="20" width="14" height="36" rx="7"/></svg>
+                    <div class="absolute inset-x-0 bottom-0 top-9 flex flex-col rounded-3xl bg-[var(--fg)] p-3 text-[var(--bg)]">
+                        <span class="mx-auto mb-3 h-3 w-14 shrink-0 rounded-full bg-[var(--bg)]"></span>
+                        <div class="min-h-0 flex-1 overflow-hidden rounded-2xl bg-[var(--accent)]"><img src="/images/naufal.webp" alt="Kartu ID Naufal, Web Developer" width="746" height="902" loading="lazy" draggable="false" class="h-full w-full object-cover object-top pt-3"></div>
+                        <div aria-hidden="true" class="px-1 pb-1 pt-3">
+                            <p class="text-2xl font-extrabold leading-none tracking-tight">Naufal</p>
+                            <p class="micro-label mt-2 !text-[var(--bg)]">Web Developer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 </main>

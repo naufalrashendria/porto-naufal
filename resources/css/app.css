@@ -53,13 +53,22 @@ section[id] { scroll-margin-top: 72px; }
 html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: none; }
 @media (pointer: coarse) { #cursor-dot, #cursor-halo, .cursor-ring { display: none; } }
 
-/* "My Skills": hovering wipes an inverted copy with the name over the icon; app.js animates it from the pointer's side */
-.skill-icon { width: 64px; height: 64px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
-.skill-wipe { clip-path: polygon(0 0, 100% 0, 0 0, 0 100%); }
-@media (hover: hover) {
-    .skill:hover .skill-wipe { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-    .skill-name { position: absolute; opacity: 0; } /* still read by screen readers; touch screens show it */
+/* "My Skills": two rows of pills drift in opposite directions and pause on hover; reduced motion gets one still, wrapping copy */
+.skill-icon { width: 1em; height: 1em; flex-shrink: 0; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+    .skill-set { flex-shrink: 0; animation: skillSlide 36s linear infinite; }
+    .skill-row:nth-child(even) .skill-set { animation-direction: reverse; }
+    .skill-row:hover .skill-set { animation-play-state: paused; }
 }
+@media (prefers-reduced-motion: reduce) {
+    .skill-set { flex-wrap: wrap; justify-content: center; width: 100%; padding-inline: 24px; }
+    .skill-set[aria-hidden] { display: none; }
+}
+@keyframes skillSlide { to { transform: translateX(-100%); } }
+
+/* "Kontak": ID card on a strap; sizes match STRAP and CARD in app.js */
+.lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
+.lanyard-card { position: absolute; left: calc(50% - 125px); top: 160px; width: 250px; height: 390px; transform-origin: top; cursor: grab; user-select: none; touch-action: none; } /* none: a finger can pull it down too; the page scrolls from beside the card */
 
 /* Menu: the panel grows out of the toggle button (clip-path starts as the button's outline), links tip up one by one */
 #menu-panel { scrollbar-width: none; visibility: hidden; clip-path: inset(10px 10px calc(100% - 50px) calc(100% - 110px) round 25px); transition: clip-path .75s cubic-bezier(.76,0,.24,1) .15s, visibility 0s .9s; }

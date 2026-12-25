@@ -287,7 +287,8 @@ const frame = (time) => {
     const particlesMoving = photo?.renderParticles?.() ?? false;
     const cursorBusy = !reduce && !coarsePointer && moveCursor();
     const previewBusy = movePreview();
-    running = particlesMoving || cursorBusy || previewBusy || !!lenis?.isScrolling;
+    const lanyardBusy = moveLanyard(time);
+    running = particlesMoving || cursorBusy || previewBusy || lanyardBusy || !!lenis?.isScrolling;
     if (running) requestAnimationFrame(frame);
 };
 ['scroll', 'wheel', 'touchmove', 'keydown'].forEach((event) => addEventListener(event, wake, { passive: true }));
@@ -402,27 +403,100 @@ const io = new IntersectionObserver((es) => es.forEach((e) => {
 }), { threshold: .15 });
 document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-// "My Skills": the inverted copy wipes in from the side the pointer enters and out through the side it leaves
-const wipeFull = 'polygon(0 0, 100% 0, 100% 100%, 0 100%)';
-const wipeCorner = {
-    topLeft: 'polygon(0 0, 100% 0, 0 0, 0 100%)',
-    bottomLeft: 'polygon(0 0, 0 100%, 100% 100%, 0 100%)',
-    bottomRight: 'polygon(100% 100%, 100% 0, 100% 100%, 0 100%)',
-    topRight: 'polygon(0 0, 100% 0, 100% 100%, 100% 0)',
-};
-const wipeFrom = { left: 'topLeft', top: 'topLeft', bottom: 'bottomRight', right: 'topRight' };
-const wipeTo = { left: 'bottomLeft', top: 'topLeft', bottom: 'bottomLeft', right: 'bottomRight' };
-const nearestSide = (el, { clientX, clientY }) => {
-    const { left, right, top, bottom } = el.getBoundingClientRect();
-    const distance = { left: clientX - left, right: right - clientX, top: clientY - top, bottom: bottom - clientY };
-    return Object.keys(distance).reduce((a, b) => (Math.abs(distance[b]) < Math.abs(distance[a]) ? b : a));
-};
-if (!reduce && !coarsePointer) {
-    document.querySelectorAll('.skill').forEach((skill) => {
-        const wipe = (clips) => skill.querySelector('.skill-wipe').animate({ clipPath: clips }, { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
-        skill.addEventListener('pointerenter', (event) => wipe([wipeCorner[wipeFrom[nearestSide(skill, event)]], wipeFull]));
-        skill.addEventListener('pointerleave', (event) => wipe([wipeFull, wipeCorner[wipeTo[nearestSide(skill, event)]]]));
+// "Kontak": the ID card swings on its strap and can be dragged. A chain of points (Verlet integration): the first is
+// pinned to the section's top edge, the last two are the top and bottom of the card. The strap is elastic: it stretches
+// under a pull and bounces back. Reduced motion skips the opening push; dragging still works there.
+const STRAP = 160, CARD = 390, STRAP_PARTS = 5, STEP = 1000 / 120;
+const GRAVITY = .17, SPRING = .02, SPRING_DAMPING = .04, MAX_STRETCH = 140; // per step of 1/120 s
+const STRAP_SLACK = STRAP - 2 * GRAVITY / SPRING; // unloaded length: the card's weight stretches it to exactly STRAP
+const lanyard = document.getElementById('lanyard');
+const lanyardCard = lanyard.querySelector('.lanyard-card');
+const lanyardPaths = lanyard.querySelectorAll('.lanyard-strap path');
+const chain = Array.from({ length: STRAP_PARTS + 1 }, (_, i) => STRAP / STRAP_PARTS * i).concat(STRAP + CARD)
+    .map((y) => ({ x: 0, y, px: 0, py: y }));
+const cardTop = chain.at(-2), cardBottom = chain.at(-1);
+let grab = null, lanyardAwake = false, lanyardTime = 0;
+
+const stepLanyard = (target) => {
+    chain.slice(1).forEach((p) => {
+        const vx = (p.x - p.px) * .994, vy = Math.max(-8, (p.y - p.py) * .994); // capped, so a hard release hops instead of flying off
+        p.px = p.x; p.py = p.y;
+        p.x += vx; p.y += vy + GRAVITY;
     });
+    const pulled = Math.hypot(cardTop.x, cardTop.y);
+    if (pulled > STRAP_SLACK) {
+        const nx = cardTop.x / pulled, ny = cardTop.y / pulled;
+        const speed = (cardTop.x - cardTop.px) * nx + (cardTop.y - cardTop.py) * ny;
+        const pull = (pulled - STRAP_SLACK) * SPRING + speed * SPRING_DAMPING;
+        cardTop.x -= nx * pull; cardTop.y -= ny * pull;
+    }
+    if (target) { grab.x = lerp(grab.x, target.x, .2); grab.y = lerp(grab.y, target.y, .2); }
+    for (let pass = 0; pass < 24; pass++) {
+        if (target) { // pull the held spot of the card to the pointer, shared between its two ends
+            const top = 1 - grab.at, share = 1 / (top ** 2 + grab.at ** 2);
+            const ex = (grab.x - lerp(cardTop.x, cardBottom.x, grab.at)) * share, ey = (grab.y - lerp(cardTop.y, cardBottom.y, grab.at)) * share;
+            cardTop.x += ex * top; cardTop.y += ey * top;
+            cardBottom.x += ex * grab.at; cardBottom.y += ey * grab.at;
+        }
+        const strapPart = Math.max(STRAP, Math.hypot(cardTop.x, cardTop.y)) / STRAP_PARTS;
+        for (let i = 1; i < chain.length; i++) {
+            const a = chain[i - 1], b = chain[i], rigid = b === cardBottom;
+            const length = rigid ? CARD : strapPart;
+            const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy) || 1;
+            if (!rigid && distance <= length) continue; // the strap may go slack, the card may not
+            const fix = (distance - length) / distance, aShare = i === 1 ? 0 : b === cardTop ? 1 : .5; // strap points follow the card, never drag it
+            a.x += dx * fix * aShare; a.y += dy * fix * aShare;
+            b.x -= dx * fix * (1 - aShare); b.y -= dy * fix * (1 - aShare);
+        }
+    }
+};
+const moveLanyard = (time) => {
+    if (!lanyardAwake) return false;
+    let target = null;
+    if (grab) {
+        const box = lanyard.getBoundingClientRect();
+        const x = ptr.x - box.left - box.width / 2 - grab.dx, y = ptr.y - box.top - grab.dy;
+        const distance = Math.hypot(x, y), relaxed = STRAP + CARD * grab.at, over = Math.max(0, distance - relaxed);
+        // past its length the strap gives less and less, up to MAX_STRETCH
+        const reach = over ? (relaxed + MAX_STRETCH * (1 - Math.exp(-over / MAX_STRETCH))) / distance : 1;
+        target = { x: x * reach, y: y * reach };
+    }
+    lanyardTime = Math.max(lanyardTime, time - 50); // after a pause, continue instead of catching up
+    for (; lanyardTime < time; lanyardTime += STEP) stepLanyard(target);
+
+    const angle = Math.atan2(cardTop.x - cardBottom.x, cardBottom.y - cardTop.y);
+    lanyardCard.style.transform = `translate(${cardTop.x}px, ${cardTop.y - STRAP}px) rotate(${angle}rad)`;
+    const strap = chain.slice(0, -1);
+    const curve = strap.slice(1, -1).map((p, i) => {
+        const next = strap[i + 2], last = i === strap.length - 3;
+        return `Q${p.x} ${p.y} ${last ? next.x : (p.x + next.x) / 2} ${last ? next.y : (p.y + next.y) / 2}`;
+    }).join('');
+    lanyardPaths.forEach((path) => path.setAttribute('d', `M0 0${curve}`));
+    lanyardAwake = !!grab || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
+    return lanyardAwake;
+};
+const wakeLanyard = () => { lanyardAwake = true; wake(); };
+lanyardCard.addEventListener('pointerdown', (event) => {
+    if (event.button || grab) return; // a second finger does not take over
+    ptr.x = event.clientX; ptr.y = event.clientY; // a touch has not moved yet
+    const box = lanyard.getBoundingClientRect();
+    const x = ptr.x - box.left - box.width / 2, y = ptr.y - box.top;
+    const dx = cardBottom.x - cardTop.x, dy = cardBottom.y - cardTop.y;
+    const at = Math.min(1, Math.max(0, ((x - cardTop.x) * dx + (y - cardTop.y) * dy) / CARD ** 2));
+    const held = { x: cardTop.x + dx * at, y: cardTop.y + dy * at };
+    grab = { at, ...held, dx: x - held.x, dy: y - held.y };
+    lanyardCard.setPointerCapture(event.pointerId);
+    wakeLanyard();
+});
+lanyardCard.addEventListener('lostpointercapture', () => { grab = null; }); // also fires after pointerup and pointercancel
+if (!reduce) {
+    // a push the first time it comes into view
+    new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        chain.slice(1).forEach((p) => { p.px -= p.y / 110; });
+        wakeLanyard();
+    }, { threshold: .4 }).observe(lanyard);
 }
 
 // Menu: closes on a link, a click outside or Escape; while closed its links are inert, so Tab skips them
