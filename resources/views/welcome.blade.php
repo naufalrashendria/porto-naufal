@@ -243,9 +243,9 @@
             </div>
             {{-- ID card on a two-sided neck strap from the section's top edge; app.js makes it swing, draggable and turn over on click, without JS it hangs still --}}
             <div id="lanyard" class="relative z-10 order-first -mt-20 h-[570px] md:order-none md:col-span-5 md:-mt-28">
-                <svg aria-hidden="true" class="lanyard-strap"><path d="M-80 0L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M-80 0L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/><path d="M80 0L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M80 0L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/></svg>
+                <svg aria-hidden="true" class="lanyard-strap"><path d="M-96 -32L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M-96 -32L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/><path d="M96 -32L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M96 -32L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/></svg>
                 <div class="lanyard-card" data-hover>
-                    <svg aria-hidden="true" viewBox="0 0 40 60" width="40" height="60" fill="none" stroke="#a3a59b" stroke-width="4" class="absolute left-1/2 top-0 z-10 -translate-x-1/2"><rect x="5" y="-4" width="30" height="12" rx="5"/><path d="M20 8v12"/><rect x="13" y="20" width="14" height="36" rx="7"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 40 60" width="40" height="60" fill="none" stroke="#a3a59b" stroke-width="4" class="absolute left-1/2 top-0 z-10 -translate-x-1/2 overflow-visible"><path d="M3 -19h34l-6 24H9z" fill="#a3a59b" stroke-linejoin="round"/><circle cx="20" cy="-7" r="3.5" fill="var(--bg)" stroke="none"/><path d="M20 5v15"/><rect x="13" y="20" width="14" height="36" rx="7"/></svg>
                     <div class="lanyard-flip absolute inset-x-0 bottom-0 top-9">
                         <div class="lanyard-face bg-[#d3d4ca]">
                             <span class="lanyard-slot"></span>

@@ -469,7 +469,8 @@ const moveLanyard = (time) => {
     // drawn as two cords that start apart and meet at the clip; the physics stays one chain down the middle
     const cord = (side) => {
         const strap = chain.slice(0, -1).map((p, i) => ({ x: p.x + side * STRAP_SPREAD * (1 - i / STRAP_PARTS), y: p.y }));
-        return `M${strap[0].x} 0` + strap.slice(1, -1).map((p, i) => {
+        const [pin, below] = strap;
+        return `M${2 * pin.x - below.x} ${-below.y}L${pin.x} 0` + strap.slice(1, -1).map((p, i) => {
             const next = strap[i + 2], last = i === strap.length - 3;
             return `Q${p.x} ${p.y} ${last ? next.x : (p.x + next.x) / 2} ${last ? next.y : (p.y + next.y) / 2}`;
         }).join('');
