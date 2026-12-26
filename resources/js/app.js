@@ -406,7 +406,7 @@ document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 // "Kontak": the ID card swings on its strap and can be dragged. A chain of points (Verlet integration): the first is
 // pinned to the section's top edge, the last two are the top and bottom of the card. The strap is elastic: it stretches
 // under a pull and bounces back. Reduced motion skips the opening push; dragging still works there.
-const STRAP = 160, CARD = 390, STRAP_PARTS = 5, STEP = 1000 / 120;
+const STRAP = 160, CARD = 390, STRAP_PARTS = 5, STRAP_SPREAD = 80, STEP = 1000 / 120;
 const GRAVITY = .17, SPRING = .02, SPRING_DAMPING = .04, MAX_STRETCH = 140; // per step of 1/120 s
 const STRAP_SLACK = STRAP - 2 * GRAVITY / SPRING; // unloaded length: the card's weight stretches it to exactly STRAP
 const lanyard = document.getElementById('lanyard');
@@ -415,7 +415,7 @@ const lanyardPaths = lanyard.querySelectorAll('.lanyard-strap path');
 const chain = Array.from({ length: STRAP_PARTS + 1 }, (_, i) => STRAP / STRAP_PARTS * i).concat(STRAP + CARD)
     .map((y) => ({ x: 0, y, px: 0, py: y }));
 const cardTop = chain.at(-2), cardBottom = chain.at(-1);
-let grab = null, lanyardAwake = false, lanyardTime = 0;
+let grab = null, dragged = false, lanyardAwake = false, lanyardTime = 0;
 
 const stepLanyard = (target) => {
     chain.slice(1).forEach((p) => {
@@ -466,12 +466,16 @@ const moveLanyard = (time) => {
 
     const angle = Math.atan2(cardTop.x - cardBottom.x, cardBottom.y - cardTop.y);
     lanyardCard.style.transform = `translate(${cardTop.x}px, ${cardTop.y - STRAP}px) rotate(${angle}rad)`;
-    const strap = chain.slice(0, -1);
-    const curve = strap.slice(1, -1).map((p, i) => {
-        const next = strap[i + 2], last = i === strap.length - 3;
-        return `Q${p.x} ${p.y} ${last ? next.x : (p.x + next.x) / 2} ${last ? next.y : (p.y + next.y) / 2}`;
-    }).join('');
-    lanyardPaths.forEach((path) => path.setAttribute('d', `M0 0${curve}`));
+    // drawn as two cords that start apart and meet at the clip; the physics stays one chain down the middle
+    const cord = (side) => {
+        const strap = chain.slice(0, -1).map((p, i) => ({ x: p.x + side * STRAP_SPREAD * (1 - i / STRAP_PARTS), y: p.y }));
+        return `M${strap[0].x} 0` + strap.slice(1, -1).map((p, i) => {
+            const next = strap[i + 2], last = i === strap.length - 3;
+            return `Q${p.x} ${p.y} ${last ? next.x : (p.x + next.x) / 2} ${last ? next.y : (p.y + next.y) / 2}`;
+        }).join('');
+    };
+    const cords = [cord(-1), cord(1)];
+    lanyardPaths.forEach((path, i) => path.setAttribute('d', cords[i < 2 ? 0 : 1])); // each cord: band, then stitching
     lanyardAwake = !!grab || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
     return lanyardAwake;
 };
@@ -484,11 +488,23 @@ lanyardCard.addEventListener('pointerdown', (event) => {
     const dx = cardBottom.x - cardTop.x, dy = cardBottom.y - cardTop.y;
     const at = Math.min(1, Math.max(0, ((x - cardTop.x) * dx + (y - cardTop.y) * dy) / CARD ** 2));
     const held = { x: cardTop.x + dx * at, y: cardTop.y + dy * at };
-    grab = { at, ...held, dx: x - held.x, dy: y - held.y };
+    grab = { at, ...held, dx: x - held.x, dy: y - held.y, pressX: ptr.x, pressY: ptr.y };
+    dragged = false;
     lanyardCard.setPointerCapture(event.pointerId);
     wakeLanyard();
 });
+lanyardCard.addEventListener('pointermove', (event) => {
+    if (grab && Math.hypot(event.clientX - grab.pressX, event.clientY - grab.pressY) > 6) dragged = true;
+});
 lanyardCard.addEventListener('lostpointercapture', () => { grab = null; }); // also fires after pointerup and pointercancel
+// A click anywhere on the card turns it over, a drag does not. On the card, not the button: pointer capture sends the
+// click here, and the button's keyboard click (detail 0) bubbles up.
+lanyardCard.addEventListener('click', (event) => {
+    if (dragged && event.detail) return;
+    const flipped = lanyardCard.classList.toggle('flipped');
+    lanyardCard.querySelector('button').setAttribute('aria-pressed', flipped);
+    lanyardCard.querySelectorAll('.lanyard-face').forEach((face, i) => { face.inert = flipped !== (i === 1); });
+});
 if (!reduce) {
     // a push the first time it comes into view
     new IntersectionObserver(([entry], observer) => {

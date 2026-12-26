@@ -66,9 +66,15 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 }
 @keyframes skillSlide { to { transform: translateX(-100%); } }
 
-/* "Kontak": ID card on a strap; sizes match STRAP and CARD in app.js */
+/* "Kontak": ID card on a strap; sizes match STRAP, CARD and STRAP_SPREAD in app.js */
 .lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
-.lanyard-card { position: absolute; left: calc(50% - 125px); top: 160px; width: 250px; height: 390px; transform-origin: top; cursor: grab; user-select: none; touch-action: none; } /* none: a finger can pull it down too; the page scrolls from beside the card */
+.lanyard-card { position: absolute; left: calc(50% - 125px); top: 160px; width: 250px; height: 390px; transform-origin: top; cursor: grab; user-select: none; touch-action: none; perspective: 1000px; } /* none: a finger can pull it down too; the page scrolls from beside the card */
+.lanyard-flip { transform-style: preserve-3d; transition: transform .7s cubic-bezier(.16,1,.3,1); }
+.lanyard-card.flipped .lanyard-flip { transform: rotateY(180deg); }
+.lanyard-face { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; color: var(--bg); backface-visibility: hidden; clip-path: polygon(44px 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 0 100%, 0 44px); } /* cut top corners, like a luggage tag */
+.lanyard-slot { position: absolute; left: 50%; top: 12px; width: 56px; height: 12px; margin-left: -28px; border-radius: 9999px; background: var(--bg); }
+.lanyard-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .lanyard-flip { transition: none; } }
 
 /* Menu: the panel grows out of the toggle button (clip-path starts as the button's outline), links tip up one by one */
 #menu-panel { scrollbar-width: none; visibility: hidden; clip-path: inset(10px 10px calc(100% - 50px) calc(100% - 110px) round 25px); transition: clip-path .75s cubic-bezier(.76,0,.24,1) .15s, visibility 0s .9s; }

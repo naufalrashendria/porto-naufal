@@ -241,19 +241,32 @@
 
                 </ul>
             </div>
-            {{-- ID card on a strap from the section's top edge; app.js makes it swing and draggable, without JS it hangs still --}}
+            {{-- ID card on a two-sided neck strap from the section's top edge; app.js makes it swing, draggable and turn over on click, without JS it hangs still --}}
             <div id="lanyard" class="relative z-10 order-first -mt-20 h-[570px] md:order-none md:col-span-5 md:-mt-28">
-                <svg aria-hidden="true" class="lanyard-strap"><path d="M0 0V160" stroke="var(--accent)" stroke-width="22"/><path d="M0 0V160" stroke="var(--bg)" stroke-width="2" stroke-dasharray="10 7"/></svg>
+                <svg aria-hidden="true" class="lanyard-strap"><path d="M-80 0L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M-80 0L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/><path d="M80 0L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M80 0L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/></svg>
                 <div class="lanyard-card" data-hover>
                     <svg aria-hidden="true" viewBox="0 0 40 60" width="40" height="60" fill="none" stroke="#a3a59b" stroke-width="4" class="absolute left-1/2 top-0 z-10 -translate-x-1/2"><rect x="5" y="-4" width="30" height="12" rx="5"/><path d="M20 8v12"/><rect x="13" y="20" width="14" height="36" rx="7"/></svg>
-                    <div class="absolute inset-x-0 bottom-0 top-9 flex flex-col rounded-3xl bg-[var(--fg)] p-3 text-[var(--bg)]">
-                        <span class="mx-auto mb-3 h-3 w-14 shrink-0 rounded-full bg-[var(--bg)]"></span>
-                        <div class="min-h-0 flex-1 overflow-hidden rounded-2xl bg-[var(--accent)]"><img src="/images/naufal.webp" alt="Kartu ID Naufal, Web Developer" width="746" height="902" loading="lazy" draggable="false" class="h-full w-full object-cover object-top pt-3"></div>
-                        <div aria-hidden="true" class="px-1 pb-1 pt-3">
-                            <p class="text-2xl font-extrabold leading-none tracking-tight">Naufal</p>
-                            <p class="micro-label mt-2 !text-[var(--bg)]">Web Developer</p>
+                    <div class="lanyard-flip absolute inset-x-0 bottom-0 top-9">
+                        <div class="lanyard-face bg-[#d3d4ca]">
+                            <span class="lanyard-slot"></span>
+                            <p aria-hidden="true" class="absolute inset-x-0 top-9 text-center text-[68px] font-extrabold uppercase leading-none tracking-tighter">Naufal</p>
+                            <img src="/images/naufal.webp" alt="Kartu ID Naufal, Web Developer" width="746" height="902" loading="lazy" draggable="false" class="absolute inset-x-0 bottom-[60px] h-[226px] w-full object-cover object-top">
+                            <p aria-hidden="true" class="micro-label absolute inset-x-0 bottom-0 flex h-[68px] items-center bg-[var(--accent)] px-4 !text-[var(--bg)]">Web Developer</p>
+                        </div>
+                        <div class="lanyard-face lanyard-back bg-[var(--accent)]" inert>
+                            <span class="lanyard-slot"></span>
+                            {{-- encodes $links['GitHub']; regenerate the file if that URL changes --}}
+                            <img src="/images/qr-github.svg" alt="Kode QR ke GitHub Naufal" width="150" height="150" loading="lazy" draggable="false" class="mx-auto mt-12">
+                            <p class="mt-3 text-center text-sm font-semibold">{{ '@'.basename($links['GitHub']) }}</p>
+                            <div class="absolute bottom-4 left-4">
+                                <p class="text-4xl font-extrabold leading-none tracking-tighter">PENS</p>
+                                <p class="micro-label mt-2 max-w-[150px] !text-[var(--bg)]">Terbuka untuk proyek</p>
+                            </div>
                         </div>
                     </div>
+                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)] focus-visible:!outline-[var(--bg)]">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.5 7L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
