@@ -66,15 +66,24 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 }
 @keyframes skillSlide { to { transform: translateX(-100%); } }
 
-/* "Kontak": ID card on a strap; sizes match STRAP, CARD and STRAP_SPREAD in app.js */
-.lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; clip-path: inset(0 -100vw -100vh); fill: none; pointer-events: none; } /* clipped at the top: the cords start above and come out flush from the section line */
-.lanyard-card { position: absolute; left: calc(50% - 125px); top: 160px; width: 250px; height: 390px; transform-origin: top; cursor: grab; user-select: none; touch-action: none; perspective: 1000px; } /* none: a finger can pull it down too; the page scrolls from beside the card */
-.lanyard-flip { transform-style: preserve-3d; transition: transform .7s cubic-bezier(.16,1,.3,1); }
-.lanyard-card.flipped .lanyard-flip { transform: rotateY(180deg); }
-.lanyard-face { position: absolute; inset: 0; overflow: hidden; border-radius: 20px; color: var(--bg); backface-visibility: hidden; clip-path: polygon(44px 0, calc(100% - 44px) 0, 100% 44px, 100% 100%, 0 100%, 0 44px); } /* cut top corners, like a luggage tag */
-.lanyard-slot { position: absolute; left: 50%; top: 12px; width: 56px; height: 12px; margin-left: -28px; border-radius: 9999px; background: var(--bg); }
+/* Hero ID card on a strap; sizes match STRAP and CARD in app.js. Scaled as a whole to fit the screen height */
+#lanyard { position: absolute; left: calc(50% - 150px); top: -55px; width: 300px; height: 634px; transform: scale(.7); transform-origin: top; }
+@media (min-height: 860px) { #lanyard { transform: scale(.8); } }
+@media (width >= 48rem) { #lanyard { left: auto; right: 40px; top: -30px; transform: scale(.8); } }
+@media (width >= 64rem) { #lanyard { transform: scale(.9); } }
+@media (width >= 64rem) and (min-height: 700px) { #lanyard { transform: none; } }
+@media (width >= 64rem) and (min-height: 840px) { #lanyard { right: 80px; transform: scale(1.2); } }
+.lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
+.lanyard-card { position: absolute; left: 0; top: 190px; width: 300px; height: 444px; transform-origin: top; pointer-events: auto; cursor: grab; user-select: none; touch-action: pan-y; perspective: 1000px; } /* pan-y: it covers most of a phone's first screen, so a vertical swipe must still scroll */
+.lanyard-flip { transform-style: preserve-3d; } /* turned by app.js, together with the strap */
+.lanyard-card > button { transform-origin: -86px 50%; } /* turns around the middle of the card */
+.lanyard-clip { position: absolute; left: 50%; top: -41px; z-index: 2; width: 60px; height: 66px; margin-left: -30px; overflow: visible; }
+.lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #ecece440; padding: 10px; background: #2b2e24; backface-visibility: hidden; } /* the plastic holder */
+.lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #ecece459; background: radial-gradient(circle at 50% 60%, #3a3e30, #12130f 70%); color: var(--fg); }
+.lanyard-face::before { content: ''; position: absolute; left: 50%; top: 14px; z-index: 1; width: 60px; height: 13px; margin-left: -30px; border-radius: 9999px; background: #000; box-shadow: 0 0 0 1px #ecece440; } /* slot for the ring */
+.lanyard-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, transparent 32%, #ffffff1f 44%, #ffffff0a 56%, transparent 57%); } /* shine on the plastic */
+.lanyard-outline { color: #1b1d17; -webkit-text-stroke: 2px var(--fg); paint-order: stroke fill; letter-spacing: .04em; }
 .lanyard-back { transform: rotateY(180deg); }
-@media (prefers-reduced-motion: reduce) { .lanyard-flip { transition: none; } }
 
 /* Menu: the panel grows out of the toggle button (clip-path starts as the button's outline), links tip up one by one */
 #menu-panel { scrollbar-width: none; visibility: hidden; clip-path: inset(10px 10px calc(100% - 50px) calc(100% - 110px) round 25px); transition: clip-path .75s cubic-bezier(.76,0,.24,1) .15s, visibility 0s .9s; }
@@ -87,17 +96,6 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 .menu-slider > span::before { content: attr(data-text); position: absolute; inset: 0; background: var(--fg); transform: translateY(100%); transition: transform .5s cubic-bezier(.76,0,.24,1); }
 @media (hover: hover) { #menu-toggle:hover .menu-slider > span::before { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #menu-panel, .menu-link, #menu.open .menu-link, .menu-slider, .menu-slider > span::before { transition: none; } }
-
-/* Hero: the name runs across the photo and the two roles take turns; reduced motion gets a still name and both roles */
-.role + .role { margin-top: 20px; }
-@media (prefers-reduced-motion: no-preference) {
-    .name-track { animation: nameSlide 40s linear infinite; }
-    .roles { display: grid; }
-    .role { grid-area: 1 / 1; animation: roleTurn 8s infinite both; }
-    .role + .role { margin-top: 0; animation-delay: 4s; }
-}
-@keyframes nameSlide { to { transform: translateX(-50%); } }
-@keyframes roleTurn { 0% { opacity: 0; transform: translateY(16px); } 6%, 46% { opacity: 1; transform: none; } 52%, 100% { opacity: 0; transform: translateY(-16px); } }
 
 /* Solid strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the ribbon uncut there */
 .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, var(--bg) 68%, transparent); }

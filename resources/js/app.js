@@ -403,23 +403,37 @@ const io = new IntersectionObserver((es) => es.forEach((e) => {
 }), { threshold: .15 });
 document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
-// "Kontak": the ID card swings on its strap and can be dragged. A chain of points (Verlet integration): the first is
-// pinned to the section's top edge, the last two are the top and bottom of the card. The strap is elastic: it stretches
+// Hero: the ID card swings on its strap and can be dragged. A chain of points (Verlet integration): the first is
+// pinned to the top edge of #lanyard, the last two are the top and bottom of the card. The strap is elastic: it stretches
 // under a pull and bounces back. Reduced motion skips the opening push; dragging still works there.
-const STRAP = 160, CARD = 390, STRAP_PARTS = 5, STRAP_SPREAD = 80, STEP = 1000 / 120;
-const GRAVITY = .17, SPRING = .02, SPRING_DAMPING = .04, MAX_STRETCH = 140; // per step of 1/120 s
+const STRAP = 190, CARD = 444, STRAP_PARTS = 5, STEP = 1000 / 240; // more steps per second = everything faster
+const GRAVITY = .17, SPRING = .006, SPRING_DAMPING = .018, MAX_HOP = 7.5, MAX_SWING = 16; // per step
 const STRAP_SLACK = STRAP - 2 * GRAVITY / SPRING; // unloaded length: the card's weight stretches it to exactly STRAP
 const lanyard = document.getElementById('lanyard');
 const lanyardCard = lanyard.querySelector('.lanyard-card');
-const lanyardPaths = lanyard.querySelectorAll('.lanyard-strap path');
+const lanyardFlip = lanyard.querySelector('.lanyard-flip'), flipButton = lanyard.querySelector('button');
+const strapBand = lanyard.querySelector('.strap-band'), strapStitches = lanyard.querySelectorAll('.strap-stitch');
+const strapLetters = lanyard.querySelectorAll('.lanyard-strap text');
 const chain = Array.from({ length: STRAP_PARTS + 1 }, (_, i) => STRAP / STRAP_PARTS * i).concat(STRAP + CARD)
     .map((y) => ({ x: 0, y, px: 0, py: y }));
 const cardTop = chain.at(-2), cardBottom = chain.at(-1);
+// degrees turned at each strap point, the last one is the card: it springs to turnTarget and the strap follows it upwards
+const twist = Array(STRAP_PARTS + 1).fill(0);
+let turnTarget = 0, turnSpeed = 0;
 let grab = null, dragged = false, lanyardAwake = false, lanyardTime = 0;
 
+// the pointer from the strap's pin, in the card's own pixels: CSS scales #lanyard to the screen
+const lanyardPointer = () => {
+    const box = lanyard.getBoundingClientRect(), scale = box.width / lanyard.offsetWidth;
+    return { x: (ptr.x - box.left) / scale - lanyard.offsetWidth / 2, y: (ptr.y - box.top) / scale };
+};
 const stepLanyard = (target) => {
+    turnSpeed = (turnSpeed + (turnTarget - twist[STRAP_PARTS]) * .003) * .915;
+    twist[STRAP_PARTS] += turnSpeed;
+    for (let i = STRAP_PARTS - 1; i >= 0; i--) twist[i] = lerp(twist[i], twist[i + 1], .14);
     chain.slice(1).forEach((p) => {
-        const vx = (p.x - p.px) * .994, vy = Math.max(-8, (p.y - p.py) * .994); // capped, so a hard release hops instead of flying off
+        // capped, so a release from far away bounces instead of flying off the screen
+        const vx = Math.min(MAX_SWING, Math.max(-MAX_SWING, (p.x - p.px) * .99)), vy = Math.max(-MAX_HOP, (p.y - p.py) * .99);
         p.px = p.x; p.py = p.y;
         p.x += vx; p.y += vy + GRAVITY;
     });
@@ -450,42 +464,53 @@ const stepLanyard = (target) => {
         }
     }
 };
+// a spot on the strap, 0 (pin) to STRAP_PARTS (card), on a Catmull-Rom curve through the chain: position, direction, and
+// how much of its width faces the viewer (1 flat, 0 edge-on, negative from behind)
+const strapAt = (at) => {
+    const i = Math.min(STRAP_PARTS - 1, Math.floor(at)), k = at - i;
+    const a = chain[Math.max(0, i - 1)], b = chain[i], c = chain[i + 1], d = chain[Math.min(STRAP_PARTS, i + 2)];
+    const curve = (axis) => {
+        const p = c[axis] - a[axis], q = 2 * a[axis] - 5 * b[axis] + 4 * c[axis] - d[axis], r = 3 * (b[axis] - c[axis]) + d[axis] - a[axis];
+        return [b[axis] + k * (p + k * (q + k * r)) / 2, p + k * (2 * q + 3 * k * r)];
+    };
+    const [x, dx] = curve('x'), [y, dy] = curve('y'), length = Math.hypot(dx, dy) || 1;
+    return { x, y, dx: dx / length, dy: dy / length, face: Math.cos(lerp(twist[i], twist[i + 1], k) * Math.PI / 180) };
+};
+const drawStrap = () => {
+    const stretch = Math.max(1, Math.hypot(cardTop.x, cardTop.y) / STRAP), thin = 1 / Math.sqrt(stretch); // like rubber: longer is thinner
+    const spots = Array.from({ length: STRAP_PARTS * 5 + 1 }, (_, i) => strapAt(i / 5));
+    const edge = (offset) => spots.map((s) => `${s.x + s.dy * offset * thin * s.face} ${s.y - s.dx * offset * thin * s.face}`);
+    strapBand.setAttribute('d', `M${edge(-18).join('L')}L${edge(18).reverse().join('L')}Z`);
+    strapStitches.forEach((path, i) => path.setAttribute('d', `M${edge(i ? 15 : -15).join('L')}`));
+    strapLetters.forEach((letter) => {
+        const s = strapAt(letter.dataset.at / STRAP * STRAP_PARTS), width = Math.abs(s.face) * thin; // printed on both sides, so never mirrored
+        letter.setAttribute('transform', `matrix(${s.dx * stretch} ${s.dy * stretch} ${-s.dy * width} ${s.dx * width} ${s.x} ${s.y})`);
+    });
+};
 const moveLanyard = (time) => {
     if (!lanyardAwake) return false;
     let target = null;
     if (grab) {
-        const box = lanyard.getBoundingClientRect();
-        const x = ptr.x - box.left - box.width / 2 - grab.dx, y = ptr.y - box.top - grab.dy;
-        const distance = Math.hypot(x, y), relaxed = STRAP + CARD * grab.at, over = Math.max(0, distance - relaxed);
-        // past its length the strap gives less and less, up to MAX_STRETCH
-        const reach = over ? (relaxed + MAX_STRETCH * (1 - Math.exp(-over / MAX_STRETCH))) / distance : 1;
-        target = { x: x * reach, y: y * reach };
+        const pointer = lanyardPointer();
+        target = { x: pointer.x - grab.dx, y: pointer.y - grab.dy }; // no limit: the strap stretches as far as the pointer goes
     }
-    lanyardTime = Math.max(lanyardTime, time - 50); // after a pause, continue instead of catching up
+    lanyardTime = Math.max(lanyardTime, time - 100); // after a pause, continue instead of catching up
     for (; lanyardTime < time; lanyardTime += STEP) stepLanyard(target);
 
     const angle = Math.atan2(cardTop.x - cardBottom.x, cardBottom.y - cardTop.y);
     lanyardCard.style.transform = `translate(${cardTop.x}px, ${cardTop.y - STRAP}px) rotate(${angle}rad)`;
-    // drawn as two cords that start apart and meet at the clip; the physics stays one chain down the middle
-    const cord = (side) => {
-        const strap = chain.slice(0, -1).map((p, i) => ({ x: p.x + side * STRAP_SPREAD * (1 - i / STRAP_PARTS), y: p.y }));
-        const [pin, below] = strap;
-        return `M${2 * pin.x - below.x} ${-below.y}L${pin.x} 0` + strap.slice(1, -1).map((p, i) => {
-            const next = strap[i + 2], last = i === strap.length - 3;
-            return `Q${p.x} ${p.y} ${last ? next.x : (p.x + next.x) / 2} ${last ? next.y : (p.y + next.y) / 2}`;
-        }).join('');
-    };
-    const cords = [cord(-1), cord(1)];
-    lanyardPaths.forEach((path, i) => path.setAttribute('d', cords[i < 2 ? 0 : 1])); // each cord: band, then stitching
-    lanyardAwake = !!grab || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
+    drawStrap();
+    const turned = twist[STRAP_PARTS];
+    lanyardFlip.style.transform = `rotateY(${turned}deg)`;
+    flipButton.style.transform = `rotateY(${turned > 90 ? turned - 180 : turned}deg)`; // one button for both sides
+    lanyardAwake = !!grab || Math.abs(turnSpeed) > .01 || Math.abs(twist[0] - turnTarget) > .1 || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
     return lanyardAwake;
 };
 const wakeLanyard = () => { lanyardAwake = true; wake(); };
 lanyardCard.addEventListener('pointerdown', (event) => {
     if (event.button || grab) return; // a second finger does not take over
     ptr.x = event.clientX; ptr.y = event.clientY; // a touch has not moved yet
-    const box = lanyard.getBoundingClientRect();
-    const x = ptr.x - box.left - box.width / 2, y = ptr.y - box.top;
+    const { x, y } = lanyardPointer();
     const dx = cardBottom.x - cardTop.x, dy = cardBottom.y - cardTop.y;
     const at = Math.min(1, Math.max(0, ((x - cardTop.x) * dx + (y - cardTop.y) * dy) / CARD ** 2));
     const held = { x: cardTop.x + dx * at, y: cardTop.y + dy * at };
@@ -503,7 +528,10 @@ lanyardCard.addEventListener('lostpointercapture', () => { grab = null; }); // a
 lanyardCard.addEventListener('click', (event) => {
     if (dragged && event.detail) return;
     const flipped = lanyardCard.classList.toggle('flipped');
-    lanyardCard.querySelector('button').setAttribute('aria-pressed', flipped);
+    turnTarget = flipped ? 180 : 0;
+    if (reduce) twist.fill(turnTarget);
+    wakeLanyard();
+    flipButton.setAttribute('aria-pressed', flipped);
     lanyardCard.querySelectorAll('.lanyard-face').forEach((face, i) => { face.inert = flipped !== (i === 1); });
 });
 if (!reduce) {

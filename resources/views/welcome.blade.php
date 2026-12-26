@@ -87,33 +87,92 @@
 </header>
 
 <main>
-    <section id="top" class="relative flex h-svh min-h-[560px] flex-col justify-end overflow-hidden border-b border-[#ecece41f]">
+    <section id="top" class="relative flex h-svh min-h-[760px] max-[359px]:min-h-[850px] flex-col justify-end md:min-h-[600px] md:justify-center overflow-hidden border-b border-[#ecece41f]">
         {{-- Originkit Ribbon Glow (React) is mounted here by app.js --}}
         <div id="hero-ribbon" aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_75%_30%,rgba(201,236,34,.16),transparent_70%),radial-gradient(ellipse_60%_40%_at_90%_55%,rgba(31,167,184,.14),transparent_70%),var(--bg)]"></div>
-        <div class="hero-in pointer-events-none absolute inset-0 flex items-end justify-center" style="--d:.1s">
-            <img src="/images/naufal.webp" alt="Naufal" width="746" height="902" fetchpriority="high" class="h-[80svh] w-auto max-w-none shrink-0 select-none md:h-[90svh]">
-        </div>
-        {{-- darkens the lower half so the name stays readable where it crosses the white shirt --}}
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_4%,rgba(14,15,12,.82)_32%,rgba(14,15,12,.55)_50%,transparent_68%)]"></div>
-        <h1 class="hero-in relative font-bold leading-none tracking-tighter" style="font-size:max(120px,15vw);--d:.35s">
-            <span class="sr-only">Naufal Rashendria Syairianto</span>
-            {{-- two identical halves: the track slides left by one half, so the loop has no seam --}}
-            <span aria-hidden="true" class="name-track flex w-max select-none whitespace-nowrap">
-                @for ($i = 0; $i < 2; $i++)<span class="pb-[.12em] pr-[.18em]">Naufal Rashendria Syairianto<span class="pl-[.18em] text-[var(--accent)]">—</span></span>@endfor
-            </span>
-        </h1>
-        <div class="hero-in relative mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-6 pb-10 pt-4 md:flex-row md:items-end md:justify-between md:px-10 md:pb-14" style="--d:.45s">
-            <div class="roles">
-                @foreach ([['Web Developer', 'Membuat aplikasi web dengan Laravel dan Tailwind.'], ['Android Developer', 'Membuat aplikasi Android dengan Python dan Firebase.']] as [$role, $about])
-                    <div class="role max-w-md">
-                        <p class="text-2xl font-semibold tracking-tight md:text-4xl">{{ $role }}</p>
-                        <p class="mt-2 text-base leading-relaxed text-[#ecece4cc] md:mt-3 md:text-lg">{{ $about }}</p>
-                    </div>
-                @endforeach
+        {{-- darkens the ribbon behind the text: from below on phones, from the left next to the card --}}
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_4%,rgba(14,15,12,.82)_32%,rgba(14,15,12,.55)_50%,transparent_68%)] md:bg-[linear-gradient(to_top,var(--bg),transparent_25%),linear-gradient(to_right,var(--bg),rgba(14,15,12,.75)_40%,transparent_72%)]"></div>
+        <div class="relative mx-auto w-full max-w-[1280px] px-6 pb-10 md:px-10 md:pb-0 md:pt-20">
+            <p class="hero-in micro-label" style="--d:.1s">Halo, saya</p>
+            <h1 data-reveal="letters" class="mt-3 text-[17vw] font-extrabold leading-[.88] tracking-tighter md:mt-5 md:text-[7.5vw] lg:text-[min(10vw,152px)]">
+                <span class="sr-only">Naufal Rashendria Syairianto</span>
+                <span aria-hidden="true" class="block">{!! $letters('Naufal') !!}</span>
+                <span aria-hidden="true" class="block">{!! $letters('Rashendria', 6) !!}</span>
+            </h1>
+            <div class="hero-in" style="--d:.45s">
+                <p class="mt-5 text-xl font-semibold tracking-tight md:mt-8 md:text-3xl">Web &amp; Android Developer</p>
+                <p class="mt-2 max-w-md text-base leading-relaxed text-[#ecece4cc] md:max-w-[min(28rem,42vw)] md:text-lg">Membuat aplikasi web dengan Laravel dan aplikasi Android dengan Python.</p>
+                <div class="mt-6 flex flex-wrap gap-3 md:mt-8">
+                    <a href="#works" class="micro-label inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 !text-[var(--bg)] transition-colors duration-300 hover:bg-[var(--fg)] hover:!text-[var(--bg)]">Lihat proyek</a>
+                    @if ($links['GitHub'])<a href="{{ $links['GitHub'] }}" target="_blank" rel="noopener" class="micro-label inline-flex min-h-11 items-center rounded-full border border-[#ecece440] px-6 !text-[var(--fg)] transition-colors duration-300 hover:border-[var(--accent)] hover:!text-[var(--accent)]">GitHub ↗</a>@endif
+                </div>
             </div>
-            <div class="flex flex-wrap gap-3">
-                <a href="#works" class="micro-label inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 !text-[var(--bg)] transition-colors duration-300 hover:bg-[var(--fg)] hover:!text-[var(--bg)]">Lihat proyek</a>
-                @if ($links['GitHub'])<a href="{{ $links['GitHub'] }}" target="_blank" rel="noopener" class="micro-label inline-flex min-h-11 items-center rounded-full border border-[#ecece440] px-6 !text-[var(--fg)] transition-colors duration-300 hover:border-[var(--accent)] hover:!text-[var(--accent)]">GitHub ↗</a>@endif
+        </div>
+        {{-- ID card on a printed strap from the top edge. app.js makes it swing, draggable and turn over on click, without JS it hangs still --}}
+        <div class="hero-in pointer-events-none absolute inset-0 z-10 mx-auto max-w-[1280px]" style="--d:.1s">
+            <div id="lanyard">
+                <svg aria-hidden="true" class="lanyard-strap">
+                    <defs>
+                        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f1f2ec"/><stop offset=".45" stop-color="#a3a59b"/><stop offset="1" stop-color="#d9dad2"/></linearGradient>
+                        {{-- clamp and tab in one piece; the tab goes over the card's edge into the slot --}}
+                        <symbol id="lanyard-clip" viewBox="0 -20 60 66"><path d="M17 8h26v29a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" fill="#8b8d83"/><path d="M20 8h20v27H20z" fill="url(#metal)"/><rect x="6" y="-16" width="48" height="28" rx="5" fill="url(#metal)"/><circle cx="30" cy="25" r="4" fill="#5b5d54"/></symbol>
+                    </defs>
+                    <path class="strap-band" d="M-18 0H18V190H-18z" fill="#1b1d17" stroke="#34372c" stroke-width="2"/>
+                    <path class="strap-stitch" d="M-15 0V190" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                    <path class="strap-stitch" d="M15 0V190" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                    <g fill="var(--fg)" font-size="17" font-weight="800" text-anchor="middle" dominant-baseline="central">
+                        {{-- printed upwards from the clamp, one <text> per letter so each can turn with the strap --}}
+                        @php($at = 158)
+                        @foreach (array_reverse(str_split('FAL /// NAUFAL')) as $letter)
+                            @if ($letter !== ' ')<text data-at="{{ $at }}" transform="matrix(0 1 -1 0 0 {{ $at }})">{{ $letter }}</text>@endif
+                            @php($at -= ctype_alpha($letter) ? 12.5 : 8)
+                        @endforeach
+                    </g>
+                </svg>
+                <div class="lanyard-card" data-hover>
+                    <div class="lanyard-flip absolute inset-x-0 bottom-0 top-5">
+                        <div class="lanyard-face">
+                            <svg aria-hidden="true" class="lanyard-clip"><use href="#lanyard-clip"/></svg>
+                            <div class="lanyard-print">
+                                <div aria-hidden="true">
+                                    <span class="micro-label absolute left-4 top-3 !text-[var(--fg)]">&lt;/&gt;</span>
+                                    <span class="micro-label absolute right-4 top-3">///</span>
+                                    <p class="absolute inset-x-0 top-8 text-center text-[60px] font-extrabold uppercase italic leading-none tracking-tighter">Naufal</p>
+                                    <p class="lanyard-outline absolute inset-x-0 top-[88px] text-center text-[25px] font-extrabold uppercase italic leading-none">Rashendria</p>
+                                    <pre class="absolute left-4 top-[128px] rounded-md border border-[#ecece466] p-2 font-['JetBrains_Mono',monospace] text-[7.5px] leading-[1.5]"><span class="text-[var(--accent)]">const</span> naufal = {
+  role: 'Developer',
+  web: 'Laravel',
+  app: 'Python',
+};</pre>
+                                    <div class="absolute right-4 top-[128px] grid grid-cols-2 gap-1.5 text-[17px]">
+                                        @foreach (['laravel', 'php', 'python', 'tailwindcss'] as $icon)
+                                            <span class="grid size-[30px] place-items-center rounded-md border border-[#ecece466]"><span class="skill-icon" style="--icon:url('/images/skills/{{ $icon }}.svg')"></span></span>
+                                        @endforeach
+                                    </div>
+                                    <p class="absolute inset-x-3 top-[212px] flex justify-between text-[43px] font-extrabold uppercase italic leading-none tracking-tighter text-[var(--accent)]"><span>Web</span><span>Dev</span></p>
+                                </div>
+                                <img src="/images/naufal.webp" alt="Kartu ID Naufal, Web Developer" width="746" height="902" fetchpriority="high" draggable="false" class="absolute bottom-0 left-1/2 h-[250px] w-auto max-w-none -translate-x-1/2 grayscale">
+                                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-[#12130f] to-transparent"></div>
+                                <p aria-hidden="true" class="absolute bottom-4 left-4 rounded-full border border-[#ecece4b3] bg-[#12130f] px-3.5 py-2 text-[13px] font-semibold leading-none">{{ '@'.basename($links['GitHub']) }}</p>
+                            </div>
+                        </div>
+                        <div class="lanyard-face lanyard-back" inert>
+                            <svg aria-hidden="true" class="lanyard-clip"><use href="#lanyard-clip"/></svg>
+                            <div class="lanyard-print">
+                                {{-- encodes $links['GitHub']; regenerate the file if that URL changes --}}
+                                <img src="/images/qr-github.svg" alt="Kode QR ke GitHub Naufal" width="190" height="190" loading="lazy" draggable="false" class="mx-auto mt-12 rounded-2xl bg-[var(--fg)] p-5">
+                                <p class="mt-3 text-center text-sm font-semibold">{{ '@'.basename($links['GitHub']) }}</p>
+                                <div class="absolute bottom-5 left-5">
+                                    <p class="text-5xl font-extrabold italic leading-none tracking-tighter">PENS</p>
+                                    <p class="micro-label mt-2 max-w-[150px]">Terbuka untuk proyek</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute bottom-5 right-5 grid size-11 place-items-center rounded-full bg-[var(--accent)] text-[var(--bg)]">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.5 7L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
@@ -231,7 +290,9 @@
                 <div data-reveal style="--d:.2s" class="mt-8 flex flex-wrap items-center gap-3">
                     <a href="mailto:{{ $email }}" class="micro-label inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 !text-[var(--bg)] transition-colors duration-300 hover:bg-[var(--fg)] hover:!text-[var(--bg)]">Kirim email</a>
                 </div>
-                <ul data-reveal style="--d:.25s" class="mt-12 md:mt-16">
+            </div>
+            <div class="md:col-span-5">
+                <ul data-reveal style="--d:.25s">
                     <li><a href="mailto:{{ $email }}" class="group flex items-center justify-between gap-4 border-t border-[#ecece426] py-4">
                         <span class="micro-label !text-[#ecece499]">Email</span><span class="truncate text-sm transition-colors group-hover:text-[var(--accent)] md:text-base">{{ $email }} <span class="inline-block transition-transform duration-300 group-hover:-rotate-45">→</span></span></a></li>
                     @foreach (array_filter($links) as $label => $url)
@@ -240,34 +301,6 @@
                     @endforeach
 
                 </ul>
-            </div>
-            {{-- ID card on a two-sided neck strap from the section's top edge; app.js makes it swing, draggable and turn over on click, without JS it hangs still --}}
-            <div id="lanyard" class="relative z-10 order-first -mt-20 h-[570px] md:order-none md:col-span-5 md:-mt-28">
-                <svg aria-hidden="true" class="lanyard-strap"><path d="M-96 -32L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M-96 -32L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/><path d="M96 -32L0 160" stroke="var(--accent)" stroke-width="14"/><path d="M96 -32L0 160" stroke="var(--bg)" stroke-width="1.5" stroke-dasharray="8 6"/></svg>
-                <div class="lanyard-card" data-hover>
-                    <svg aria-hidden="true" viewBox="0 0 40 60" width="40" height="60" fill="none" stroke="#a3a59b" stroke-width="4" class="absolute left-1/2 top-0 z-10 -translate-x-1/2 overflow-visible"><path d="M3 -19h34l-6 24H9z" fill="#a3a59b" stroke-linejoin="round"/><circle cx="20" cy="-7" r="3.5" fill="var(--bg)" stroke="none"/><path d="M20 5v15"/><rect x="13" y="20" width="14" height="36" rx="7"/></svg>
-                    <div class="lanyard-flip absolute inset-x-0 bottom-0 top-9">
-                        <div class="lanyard-face bg-[#d3d4ca]">
-                            <span class="lanyard-slot"></span>
-                            <p aria-hidden="true" class="absolute inset-x-0 top-9 text-center text-[68px] font-extrabold uppercase leading-none tracking-tighter">Naufal</p>
-                            <img src="/images/naufal.webp" alt="Kartu ID Naufal, Web Developer" width="746" height="902" loading="lazy" draggable="false" class="absolute inset-x-0 bottom-[60px] h-[226px] w-full object-cover object-top">
-                            <p aria-hidden="true" class="micro-label absolute inset-x-0 bottom-0 flex h-[68px] items-center bg-[var(--accent)] px-4 !text-[var(--bg)]">Web Developer</p>
-                        </div>
-                        <div class="lanyard-face lanyard-back bg-[var(--accent)]" inert>
-                            <span class="lanyard-slot"></span>
-                            {{-- encodes $links['GitHub']; regenerate the file if that URL changes --}}
-                            <img src="/images/qr-github.svg" alt="Kode QR ke GitHub Naufal" width="150" height="150" loading="lazy" draggable="false" class="mx-auto mt-12">
-                            <p class="mt-3 text-center text-sm font-semibold">{{ '@'.basename($links['GitHub']) }}</p>
-                            <div class="absolute bottom-4 left-4">
-                                <p class="text-4xl font-extrabold leading-none tracking-tighter">PENS</p>
-                                <p class="micro-label mt-2 max-w-[150px] !text-[var(--bg)]">Terbuka untuk proyek</p>
-                            </div>
-                        </div>
-                    </div>
-                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full bg-[var(--bg)] text-[var(--fg)] focus-visible:!outline-[var(--bg)]">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.5 7L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/></svg>
-                    </button>
-                </div>
             </div>
         </div>
     </section>
