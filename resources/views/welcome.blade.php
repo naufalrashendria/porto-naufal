@@ -40,10 +40,16 @@
             'Situs yang sedang kamu buka. Foto di bagian Tentang digambar ulang dari puluhan ribu partikel WebGL.',
             'https://github.com/naufalrashendria', '#2f5d4a'],
     ];
-    // Perusahaan, posisi, periode, cerita singkat. Periode dan cerita yang kosong tidak ditampilkan.
-    $experiences = [
-        ['PT Ordo Teknologi Karya', 'Web Developer (Magang)', 'Jan 2026 – Jun 2026',
-            'Membantu tim mengembangkan aplikasi web dengan Laravel dan Tailwind. Saya membuat tampilan halaman dari desain, menghubungkannya ke database, dan memperbaiki bug. Di sini saya belajar bekerja dalam tim dan menulis kode yang mudah dilanjutkan orang lain.'],
+    // Tempat, judul, periode, label, cerita singkat; terbaru di atas. Periode dan cerita yang kosong tidak ditampilkan.
+    $timelines = [
+        'Education' => [
+            ['Politeknik Elektronika Negeri Surabaya', 'Mahasiswa', 'Sekarang', 'Perguruan tinggi', ''],
+            ['SMKN 1 Kota Kediri', 'Teknik Komputer dan Jaringan', '', 'SMK', ''],
+        ],
+        'Experience' => [
+            ['PT Ordo Teknologi Karya', 'Web Developer', 'Jan 2026 – Jun 2026', 'Magang',
+                'Membantu tim mengembangkan aplikasi web dengan Laravel dan Tailwind. Saya membuat tampilan halaman dari desain, menghubungkannya ke database, dan memperbaiki bug. Di sini saya belajar bekerja dalam tim dan menulis kode yang mudah dilanjutkan orang lain.'],
+        ],
     ];
     // Nama skill => nama file ikon di public/images/skills (ikon dari simpleicons.org).
     $skills = [
@@ -71,7 +77,7 @@
             </button>
             <div id="menu-panel" inert data-lenis-prevent class="absolute -right-2.5 -top-2.5 max-h-[calc(100svh-20px)] w-[300px] overflow-y-auto rounded-[25px] border border-white/10 bg-[#24261e]/95 px-10 pb-10 pt-20 backdrop-blur-sm">
                 <nav aria-label="Menu utama" class="flex flex-col gap-3.5">
-                    @foreach (['about' => 'Tentang', 'works' => 'Proyek', 'experience' => 'Experience', 'skills' => 'Skill', 'contact' => 'Kontak'] as $id => $label)
+                    @foreach (['about' => 'Tentang', 'works' => 'Proyek', 'education' => 'Education', 'experience' => 'Experience', 'skills' => 'Skill', 'contact' => 'Kontak'] as $id => $label)
                         <a href="#{{ $id }}" style="--i:{{ $loop->index }}" class="menu-link text-[42px] leading-none tracking-tight hover:text-[var(--accent)]">{{ $label }}</a>
                     @endforeach
                 </nav>
@@ -231,29 +237,34 @@
         </div>
     </section>
 
-    <section id="experience" class="overflow-x-clip pt-20 md:pt-32">
-        <div class="border-b border-[#ecece4] pb-6 md:pb-8">
-            <h2 data-reveal="letters" class="mx-auto max-w-[1280px] px-6 font-extrabold uppercase leading-[.85] tracking-tighter md:px-10" style="font-size:clamp(40px,8vw,104px)">
-                <span class="sr-only">Experience</span>
-                <span aria-hidden="true">{!! $letters('Experience') !!}</span>
-            </h2>
-        </div>
-        <ol>
-            @foreach ($experiences as $i => [$company, $role, $period, $desc])
-                <li data-reveal class="group relative border-b border-[#ecece426]">
-                    <div aria-hidden="true" class="absolute inset-0 origin-bottom scale-y-0 bg-[var(--fg)] transition-transform duration-500 ease-out group-hover:scale-y-100 motion-reduce:transition-none"></div>
-                    <div class="relative mx-auto flex max-w-[1280px] flex-col gap-4 px-6 py-8 transition-colors duration-300 group-hover:text-[var(--bg)] sm:flex-row sm:gap-8 md:px-10 md:py-12">
-                        <span aria-hidden="true" class="shrink-0 text-4xl font-light leading-none tabular-nums md:text-5xl">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</span>
-                        <div>
-                            <h3 class="text-2xl leading-tight tracking-tight sm:text-3xl md:text-4xl">{{ $company }}</h3>
-                            <p class="mt-2 text-base opacity-70 md:text-xl">{{ $role }}@if ($period) • {{ $period }}@endif</p>
-                            @if ($desc)<p class="mt-5 max-w-3xl text-base leading-relaxed opacity-85 md:text-lg">{{ $desc }}</p>@endif
-                        </div>
-                    </div>
-                </li>
-            @endforeach
-        </ol>
-    </section>
+    <div class="mx-auto grid max-w-[1280px] gap-16 overflow-x-clip px-6 pt-20 md:grid-cols-2 md:gap-12 md:px-10 md:pt-32 lg:gap-20">
+        @foreach ($timelines as $title => $items)
+            <section id="{{ strtolower($title) }}">
+                <h2 data-reveal="letters" class="mb-10 font-extrabold uppercase leading-none tracking-tighter md:mb-14" style="font-size:clamp(40px,5vw,68px)">
+                    <span class="sr-only">{{ $title }}</span>
+                    <span aria-hidden="true">{!! $letters($title) !!}</span>
+                </h2>
+                <ol>
+                    @foreach ($items as [$place, $name, $period, $tag, $desc])
+                        <li data-reveal style="--d:{{ $loop->index * .12 }}s" class="group relative flex gap-5 pb-12 last:pb-0 md:gap-6">
+                            @unless ($loop->last)<span aria-hidden="true" class="absolute bottom-0 left-[21px] top-11 w-0.5 bg-[#ecece426]"></span>@endunless
+                            {{-- the newest item is lit, the others light up on hover --}}
+                            <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-full border font-bold tabular-nums transition-colors duration-300 {{ $loop->first ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--bg)] shadow-[0_0_24px_#c9ec2259]' : 'border-[#ecece440] text-[#ecece4b3] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]' }}">{{ $loop->iteration }}</span>
+                            <div class="min-w-0 flex-1 pt-2 transition-opacity duration-300 {{ $loop->first ? '' : 'opacity-70 group-hover:opacity-100' }}">
+                                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                                    <p class="text-base font-semibold text-[#ecece4cc] md:text-lg">{{ $place }}</p>
+                                    @if ($period)<p class="shrink-0 rounded-full border border-[#ecece440] px-3 py-1 font-mono text-xs text-[#ecece4cc]">{{ $period }}</p>@endif
+                                </div>
+                                <h3 class="mt-2 text-2xl font-bold leading-tight tracking-tight md:text-3xl">{{ $name }}</h3>
+                                <p class="mt-3 inline-block rounded-md border border-[#ecece426] bg-[#ecece40d] px-2.5 py-1 text-sm text-[#ecece4cc]">{{ $tag }}</p>
+                                @if ($desc)<p class="mt-4 text-base leading-relaxed text-[#ecece4cc]">{{ $desc }}</p>@endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endforeach
+    </div>
 
     <section id="skills" class="overflow-x-clip py-20 md:py-32">
         <div class="mx-auto max-w-[1280px] px-6 md:px-10">
