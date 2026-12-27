@@ -181,9 +181,8 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute bottom-5 right-5 grid size-11 place-items-center rounded-full bg-[var(--accent)] text-[var(--bg)]">
-                        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.5 7L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.5 4l2.5-2.5M21 20v-5.5h-5.5"/></svg>
-                    </button>
+                    {{-- invisible and as large as the card: for keyboards and screen readers, a click anywhere on the card works too --}}
+                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute inset-x-0 bottom-0 top-5 rounded-[26px]"></button>
                 </div>
             </div>
         </div>

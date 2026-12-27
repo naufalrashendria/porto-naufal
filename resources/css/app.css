@@ -82,7 +82,6 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 .lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
 .lanyard-card { position: absolute; left: 0; top: 190px; width: 300px; height: 444px; transform-origin: top; pointer-events: auto; cursor: grab; user-select: none; touch-action: pan-y; perspective: 1000px; } /* pan-y: it covers most of a phone's first screen, so a vertical swipe must still scroll */
 .lanyard-flip { transform-style: preserve-3d; } /* turned by app.js, together with the strap */
-.lanyard-card > button { transform-origin: -86px 50%; } /* turns around the middle of the card */
 .lanyard-clip { position: absolute; left: 50%; top: -41px; z-index: 2; width: 60px; height: 66px; margin-left: -30px; overflow: visible; }
 .lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #ecece440; padding: 10px; background: #2b2e24; backface-visibility: hidden; } /* the plastic holder */
 .lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #ecece459; background: radial-gradient(circle at 50% 60%, #3a3e30, #12130f 70%); color: var(--fg); }
