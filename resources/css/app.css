@@ -16,6 +16,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Bricolage Grotesqu
 section[tabindex="-1"]:focus { outline: none; }
 /* keeps section labels clear of the fixed nav, for native hash jumps and Lenis glides alike */
 section[id] { scroll-margin-top: 72px; }
+#education, #experience { scroll-margin-top: 120px; } /* no padding of their own above the title */
 #hero-ribbon canvas { animation: fadeIn 1.2s ease-out both; } /* mounts after load, over the CSS glow */
 @keyframes fadeIn { from { opacity: 0; } }
 
@@ -38,7 +39,7 @@ section[id] { scroll-margin-top: 72px; }
         .title-track { animation: titleSlide linear both; animation-timeline: view(); }
     }
 }
-@keyframes wordLight { from { opacity: .2; } }
+@keyframes wordLight { from { opacity: .55; } } /* still readable before it lights up */
 @keyframes titleSlide { to { transform: translateX(calc(-100% / 6)); } }
 
 
@@ -49,26 +50,31 @@ section[id] { scroll-margin-top: 72px; }
 .cursor-ring { border: 1px solid var(--accent); z-index: 9997; width: 10px; height: 10px; margin: -5px 0 0 -5px; animation: ring .9s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s); }
 @keyframes ring { from { transform: scale(.2); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
 /* Custom cursor only when JS enabled it (.js-cursor), so a failed script never hides the system cursor */
-@media (pointer: fine) { .js-cursor body, .js-cursor a, .js-cursor button, .js-cursor [data-hover] { cursor: none; } }
+@media (pointer: fine) { .js-cursor body, .js-cursor a, .js-cursor button, .js-cursor [data-hover], .js-cursor .orbit-ready { cursor: none; } }
 html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: none; }
 @media (pointer: coarse) { #cursor-dot, #cursor-halo, .cursor-ring { display: none; } }
 
-/* "My Skills": two rows of pills drift in opposite directions and pause on hover; reduced motion gets one still, wrapping copy */
+/* "My Skills": discs on two crossing orbits, moved by app.js; the one in front is lit and named in the middle */
 .skill-icon { width: 1em; height: 1em; flex-shrink: 0; background: currentColor; mask: var(--icon) center / contain no-repeat; }
-@media (prefers-reduced-motion: no-preference) {
-    .skill-set { flex-shrink: 0; animation: skillSlide 36s linear infinite; }
-    .skill-row:nth-child(even) .skill-set { animation-direction: reverse; }
-    .skill-row:hover .skill-set { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .skill-set { flex-wrap: wrap; justify-content: center; width: 100%; padding-inline: 24px; }
-    .skill-set[aria-hidden] { display: none; }
-}
-@keyframes skillSlide { to { transform: translateX(-100%); } }
+.orbit-disc { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 9999px; border: 1px solid #ecece440; background: #1b1d17; font-size: 23px; transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s; }
+@media (width >= 48rem) { .orbit-disc { width: 88px; height: 88px; font-size: 38px; } }
+.orbit-item button:hover .orbit-disc { border-color: var(--accent); }
+.orbit-ready { height: 410px; cursor: grab; user-select: none; touch-action: pan-y; } /* pan-y: a vertical swipe still scrolls the page */
+@media (width >= 48rem) { .orbit-ready { height: 580px; } }
+.orbit-ready .orbit-lines { display: block; }
+.orbit-ready .orbit-center { position: absolute; left: 50%; top: 50%; z-index: 10; display: block; width: max-content; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+.orbit-ready .orbit-item { position: absolute; left: 50%; top: 50%; }
+.orbit-ready .orbit-item button { transform: translate(-50%, -50%); }
+.orbit-ready .orbit-label { position: absolute; top: calc(100% + 8px); white-space: nowrap; }
+@media (width < 64rem) { .orbit-ready .orbit-label { top: calc(100% + 2px); font-size: 11px; line-height: 1.2; } }
+.orbit-item.active .orbit-disc { border-color: var(--accent); background: var(--accent); color: var(--bg); box-shadow: 0 0 40px #c9ec2259; }
 
 /* Hero ID card on a strap; sizes match STRAP and CARD in app.js. Scaled as a whole to fit the screen height */
 #lanyard { position: absolute; left: calc(50% - 150px); top: -55px; width: 300px; height: 634px; transform: scale(.7); transform-origin: top; }
 @media (min-height: 860px) { #lanyard { transform: scale(.8); } }
+/* short phone screens: a smaller card, so both hero buttons fit on the first screen */
+@media (width < 48rem) and (height < 760px) { #top { min-height: 690px; } #lanyard { transform: scale(.6); } }
+@media (width < 360px) and (height < 760px) { #lanyard { transform: scale(.45); } }
 @media (width >= 48rem) { #lanyard { left: auto; right: 40px; top: -30px; transform: scale(.8); } }
 @media (width >= 64rem) { #lanyard { transform: scale(.9); } }
 @media (width >= 64rem) and (min-height: 700px) { #lanyard { transform: none; } }
@@ -81,7 +87,7 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 .lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #ecece440; padding: 10px; background: #2b2e24; backface-visibility: hidden; } /* the plastic holder */
 .lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #ecece459; background: radial-gradient(circle at 50% 60%, #3a3e30, #12130f 70%); color: var(--fg); }
 .lanyard-face::before { content: ''; position: absolute; left: 50%; top: 14px; z-index: 1; width: 60px; height: 13px; margin-left: -30px; border-radius: 9999px; background: #000; box-shadow: 0 0 0 1px #ecece440; } /* slot for the ring */
-.lanyard-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, transparent 32%, #ffffff1f 44%, #ffffff0a 56%, transparent 57%); } /* shine on the plastic */
+.lanyard-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, transparent 41%, #ffffff1f 47%, #ffffff0a 53%, transparent 53.5%) calc(50% + var(--tilt, 0) * 90%) 0 / 200% 100%, rgb(0 0 0 / calc(max(var(--tilt, 0), -1 * var(--tilt, 0)) * .5)); } /* shine on the plastic: slides as the card turns, which also gets darker */
 .lanyard-outline { color: #1b1d17; -webkit-text-stroke: 2px var(--fg); paint-order: stroke fill; letter-spacing: .04em; }
 .lanyard-back { transform: rotateY(180deg); }
 
@@ -103,14 +109,14 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
     .site-header::before { animation: fadeIn linear both; animation-timeline: scroll(); animation-range: 40svh 85svh; }
 }
 
-/* "Proyek": hover panel and countdown ring, moved by app.js; the strip slides to the hovered project */
+/* "Proyek": hover panel and a round "Lihat" pointer, moved by app.js; the strip slides to the hovered project */
 #project-preview { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
 .preview-panel, .preview-ring { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(0); transition: transform .4s cubic-bezier(.32,0,.67,0); }
 .previewing :is(.preview-panel, .preview-ring) { transform: translate(-50%, -50%); transition: transform .45s cubic-bezier(.16,1,.3,1); }
 .preview-panel { width: 380px; height: 320px; overflow: hidden; border-radius: 24px; }
 .preview-strip { height: 100%; transform: translateY(calc(var(--index, 0) * -100%)); transition: transform .5s cubic-bezier(.76,0,.24,1); }
 .preview-ring { display: grid; width: 80px; height: 80px; place-items: center; border-radius: 9999px; background: var(--accent); color: var(--bg); }
-.previewing :is(#cursor-dot, #cursor-halo) { visibility: hidden; } /* the ring is the cursor; the dot would cover the number */
+.previewing :is(#cursor-dot, #cursor-halo) { visibility: hidden; } /* the ring is the cursor; the dot would cover its text */
 /* the dialog sits in the top layer, above the custom cursor, so it gets the system cursor back */
 .js-cursor dialog, .js-cursor dialog * { cursor: auto; }
 .js-cursor dialog :is(a, button) { cursor: pointer; }

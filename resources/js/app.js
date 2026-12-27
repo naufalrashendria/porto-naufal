@@ -2,6 +2,8 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motionPaused = false; // the visitor's "Jeda animasi" in the menu
+let pauseRibbon = null;
 const coarsePointer = matchMedia('(pointer: coarse)').matches;
 const lerp = (a, b, k) => a + (b - a) * k;
 // heavy one-off setup waits for a quiet main thread (Safari has no requestIdleCallback)
@@ -39,7 +41,7 @@ if (ribbonHost && !reduce) {
     // after first paint and once the main thread is idle: React's parse and the shader compile are the heaviest
     // tasks of the load; the CSS glow covers the gap and the canvas fades in over it
     whenIdle(() => import('./ribbon-background.jsx')
-        .then(({ mountRibbonGlow }) => mountRibbonGlow(ribbonHost))
+        .then(({ mountRibbonGlow }) => { pauseRibbon = mountRibbonGlow(ribbonHost, motionPaused); })
         .catch(() => {}), 1500); // chunk failed to load: the CSS glow stays
 }
 
@@ -288,7 +290,8 @@ const frame = (time) => {
     const cursorBusy = !reduce && !coarsePointer && moveCursor();
     const previewBusy = movePreview();
     const lanyardBusy = moveLanyard(time);
-    running = particlesMoving || cursorBusy || previewBusy || lanyardBusy || !!lenis?.isScrolling;
+    const orbitBusy = moveOrbit(time);
+    running = particlesMoving || cursorBusy || previewBusy || lanyardBusy || orbitBusy || !!lenis?.isScrolling;
     if (running) requestAnimationFrame(frame);
 };
 ['scroll', 'wheel', 'touchmove', 'keydown'].forEach((event) => addEventListener(event, wake, { passive: true }));
@@ -327,20 +330,16 @@ const moveCursor = () => {
 };
 
 
-// "Proyek": hovering a cover shows a panel that trails the pointer while a ring counts down, then the detail dialog
-// opens. A click, tap or Enter opens it right away; without JS the card is a plain link.
+// "Proyek": hovering a cover shows a panel that trails the pointer. A click, tap or Enter opens the detail dialog;
+// without JS the card is a plain link.
 const detail = document.getElementById('project-detail');
 const preview = document.getElementById('project-preview');
 const previewPanel = preview.querySelector('.preview-panel');
 const previewRing = preview.querySelector('.preview-ring');
-const previewCount = document.getElementById('preview-count');
-const previewSeconds = 3;
 const pp = { x: 0, y: 0 }, pr = { x: 0, y: 0 };
-let countdown = null;
-let detailClosedAt = -Infinity;
+let previewing = false;
 const hidePreview = () => {
-    countdown?.cancel();
-    countdown = null;
+    previewing = false;
     document.documentElement.classList.remove('previewing');
 };
 const openDetail = (card) => {
@@ -361,7 +360,7 @@ const openDetail = (card) => {
     detail.showModal();
     detail.scrollTop = 0;
 };
-detail.addEventListener('close', () => { detailClosedAt = performance.now(); lenis?.start(); });
+detail.addEventListener('close', () => lenis?.start());
 detail.addEventListener('click', (event) => { if (event.target === detail) detail.close(); }); // the backdrop
 document.querySelectorAll('[data-project]').forEach((card, index) => {
     card.addEventListener('click', (event) => {
@@ -372,25 +371,21 @@ document.querySelectorAll('[data-project]').forEach((card, index) => {
     if (reduce || coarsePointer) return;
     const cover = card.querySelector('[data-cover]');
     cover.addEventListener('pointerenter', (event) => {
-        // closing the dialog over a cover counts as entering it: don't start over and reopen
-        if (event.pointerType !== 'mouse' || performance.now() - detailClosedAt < 400) return;
-        const root = document.documentElement;
-        if (!root.classList.contains('previewing')) { pp.x = pr.x = event.clientX; pp.y = pr.y = event.clientY; }
-        root.classList.add('previewing');
+        if (event.pointerType !== 'mouse') return;
+        if (!previewing) { pp.x = pr.x = event.clientX; pp.y = pr.y = event.clientY; }
+        previewing = true;
+        document.documentElement.classList.add('previewing');
         preview.style.setProperty('--index', index);
-        countdown = document.getElementById('preview-arc').animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], previewSeconds * 1000);
-        countdown.onfinish = () => openDetail(card);
         wake();
     });
     cover.addEventListener('pointerleave', hidePreview);
 });
 const movePreview = () => {
-    if (!countdown) return false;
+    if (!previewing) return false;
     pp.x = lerp(pp.x, ptr.x, .1); pp.y = lerp(pp.y, ptr.y, .1);
     pr.x = lerp(pr.x, ptr.x, .22); pr.y = lerp(pr.y, ptr.y, .22);
     previewPanel.style.translate = `${pp.x}px ${pp.y}px`;
     previewRing.style.translate = `${pr.x}px ${pr.y}px`;
-    previewCount.textContent = Math.max(1, Math.ceil(previewSeconds - (countdown.currentTime ?? 0) / 1000));
     return true;
 };
 
@@ -405,21 +400,24 @@ document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
 
 // Hero: the ID card swings on its strap and can be dragged. A chain of points (Verlet integration): the first is
 // pinned to the top edge of #lanyard, the last two are the top and bottom of the card. The strap is elastic: it stretches
-// under a pull and bounces back. Reduced motion skips the opening push; dragging still works there.
+// under a pull and bounces back. Reduced motion skips the opening fall and the turns by itself; dragging still works there.
 const STRAP = 190, CARD = 444, STRAP_PARTS = 5, STEP = 1000 / 240; // more steps per second = everything faster
 const GRAVITY = .17, SPRING = .006, SPRING_DAMPING = .018, MAX_HOP = 7.5, MAX_SWING = 16; // per step
 const STRAP_SLACK = STRAP - 2 * GRAVITY / SPRING; // unloaded length: the card's weight stretches it to exactly STRAP
 const lanyard = document.getElementById('lanyard');
 const lanyardCard = lanyard.querySelector('.lanyard-card');
 const lanyardFlip = lanyard.querySelector('.lanyard-flip'), flipButton = lanyard.querySelector('button');
-const strapBand = lanyard.querySelector('.strap-band'), strapStitches = lanyard.querySelectorAll('.strap-stitch');
-const strapLetters = lanyard.querySelectorAll('.lanyard-strap text');
+const strapBand = lanyard.querySelector('.strap-band'), strapEdges = lanyard.querySelectorAll('.strap-edge');
+const strapPrint = lanyard.querySelectorAll('.lanyard-strap [data-at]');
+// the band is cut into short pieces, so each can be lit by how far it is twisted
+const strapPieces = Array.from({ length: STRAP_PARTS * 6 }, () => strapBand.cloneNode());
+strapBand.replaceWith(...strapPieces);
 const chain = Array.from({ length: STRAP_PARTS + 1 }, (_, i) => STRAP / STRAP_PARTS * i).concat(STRAP + CARD)
     .map((y) => ({ x: 0, y, px: 0, py: y }));
 const cardTop = chain.at(-2), cardBottom = chain.at(-1);
-// degrees turned at each strap point, the last one is the card: it springs to turnTarget and the strap follows it upwards
-const twist = Array(STRAP_PARTS + 1).fill(0);
-let turnTarget = 0, turnSpeed = 0;
+// degrees the card is turned, and degrees per second: a loose spring to turnTarget, so it swings past and settles
+const TURN_SPRING = 30, TURN_DAMPING = 4.2, TURN_KICK = 516, SWING_TURN = 40;
+let turn = 0, turnTarget = 0, turnSpeed = 0, peeking = false;
 let grab = null, dragged = false, lanyardAwake = false, lanyardTime = 0;
 
 // the pointer from the strap's pin, in the card's own pixels: CSS scales #lanyard to the screen
@@ -428,12 +426,14 @@ const lanyardPointer = () => {
     return { x: (ptr.x - box.left) / scale - lanyard.offsetWidth / 2, y: (ptr.y - box.top) / scale };
 };
 const stepLanyard = (target) => {
-    turnSpeed = (turnSpeed + (turnTarget - twist[STRAP_PARTS]) * .003) * .915;
-    twist[STRAP_PARTS] += turnSpeed;
-    for (let i = STRAP_PARTS - 1; i >= 0; i--) twist[i] = lerp(twist[i], twist[i + 1], .14);
+    if (!reduce) { // swinging sideways turns the card a little too
+        turnSpeed += (TURN_SPRING * (turnTarget - turn) - TURN_DAMPING * turnSpeed + SWING_TURN * (cardBottom.x - cardBottom.px)) * STEP / 1000;
+        turn += turnSpeed * STEP / 1000;
+        if (peeking && Math.abs(turn) > 153) { peeking = false; turnLanyard(0, TURN_KICK * .4); }
+    }
     chain.slice(1).forEach((p) => {
         // capped, so a release from far away bounces instead of flying off the screen
-        const vx = Math.min(MAX_SWING, Math.max(-MAX_SWING, (p.x - p.px) * .99)), vy = Math.max(-MAX_HOP, (p.y - p.py) * .99);
+        const vx = Math.min(MAX_SWING, Math.max(-MAX_SWING, (p.x - p.px) * .995)), vy = Math.max(-MAX_HOP, (p.y - p.py) * .995);
         p.px = p.x; p.py = p.y;
         p.x += vx; p.y += vy + GRAVITY;
     });
@@ -465,7 +465,8 @@ const stepLanyard = (target) => {
     }
 };
 // a spot on the strap, 0 (pin) to STRAP_PARTS (card), on a Catmull-Rom curve through the chain: position, direction, and
-// how much of its width faces the viewer (1 flat, 0 edge-on, negative from behind)
+// how much of its width faces the viewer (1 flat, 0 edge-on, negative from behind). The pin never turns, so the twist
+// builds up towards the card and stays in the strap while the back is showing
 const strapAt = (at) => {
     const i = Math.min(STRAP_PARTS - 1, Math.floor(at)), k = at - i;
     const a = chain[Math.max(0, i - 1)], b = chain[i], c = chain[i + 1], d = chain[Math.min(STRAP_PARTS, i + 2)];
@@ -474,15 +475,21 @@ const strapAt = (at) => {
         return [b[axis] + k * (p + k * (q + k * r)) / 2, p + k * (2 * q + 3 * k * r)];
     };
     const [x, dx] = curve('x'), [y, dy] = curve('y'), length = Math.hypot(dx, dy) || 1;
-    return { x, y, dx: dx / length, dy: dy / length, face: Math.cos(lerp(twist[i], twist[i + 1], k) * Math.PI / 180) };
+    return { x, y, dx: dx / length, dy: dy / length, face: Math.cos(turn * (at / STRAP_PARTS) ** 1.3 * Math.PI / 180) };
 };
 const drawStrap = () => {
-    const stretch = Math.max(1, Math.hypot(cardTop.x, cardTop.y) / STRAP), thin = 1 / Math.sqrt(stretch); // like rubber: longer is thinner
-    const spots = Array.from({ length: STRAP_PARTS * 5 + 1 }, (_, i) => strapAt(i / 5));
+    const stretch = Math.max(1, Math.hypot(cardTop.x, cardTop.y) / STRAP), thin = stretch ** -.35; // like rubber: longer is thinner
+    const spots = Array.from({ length: strapPieces.length + 1 }, (_, i) => strapAt(i / 6));
     const edge = (offset) => spots.map((s) => `${s.x + s.dy * offset * thin * s.face} ${s.y - s.dx * offset * thin * s.face}`);
-    strapBand.setAttribute('d', `M${edge(-18).join('L')}L${edge(18).reverse().join('L')}Z`);
-    strapStitches.forEach((path, i) => path.setAttribute('d', `M${edge(i ? 15 : -15).join('L')}`));
-    strapLetters.forEach((letter) => {
+    const left = edge(-20), right = edge(20);
+    strapPieces.forEach((piece, i) => {
+        piece.setAttribute('d', `M${left[i]}L${left[i + 1]}L${right[i + 1]}L${right[i]}Z`);
+        const color = `hsl(75 8% ${(5 + 6 * Math.abs(spots[i].face)).toFixed(1)}%)`;
+        piece.setAttribute('fill', color);
+        piece.setAttribute('stroke', color); // closes the hairline gaps between pieces
+    });
+    strapEdges.forEach((path, i) => path.setAttribute('d', `M${(i ? right : left).join('L')}`));
+    strapPrint.forEach((letter) => {
         const s = strapAt(letter.dataset.at / STRAP * STRAP_PARTS), width = Math.abs(s.face) * thin; // printed on both sides, so never mirrored
         letter.setAttribute('transform', `matrix(${s.dx * stretch} ${s.dy * stretch} ${-s.dy * width} ${s.dx * width} ${s.x} ${s.y})`);
     });
@@ -500,13 +507,20 @@ const moveLanyard = (time) => {
     const angle = Math.atan2(cardTop.x - cardBottom.x, cardBottom.y - cardTop.y);
     lanyardCard.style.transform = `translate(${cardTop.x}px, ${cardTop.y - STRAP}px) rotate(${angle}rad)`;
     drawStrap();
-    const turned = twist[STRAP_PARTS];
-    lanyardFlip.style.transform = `rotateY(${turned}deg)`;
-    flipButton.style.transform = `rotateY(${turned > 90 ? turned - 180 : turned}deg)`; // one button for both sides
-    lanyardAwake = !!grab || Math.abs(turnSpeed) > .01 || Math.abs(twist[0] - turnTarget) > .1 || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
+    lanyardFlip.style.transform = `rotateY(${turn}deg)`;
+    const tilt = turn - 180 * Math.round(turn / 180); // away from the side now showing, -90 to 90
+    flipButton.style.transform = `rotateY(${tilt}deg)`; // one button for both sides
+    lanyardFlip.style.setProperty('--tilt', (tilt / 90).toFixed(2)); // moves the shine and darkens the card
+    lanyardAwake = !!grab || Math.abs(turnSpeed) > .5 || Math.abs(turn - turnTarget) > .1 || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
     return lanyardAwake;
 };
 const wakeLanyard = () => { lanyardAwake = true; wake(); };
+const turnLanyard = (target, kick) => {
+    turnSpeed += Math.sign(target - turnTarget) * kick;
+    turnTarget = target;
+    if (reduce) { turn = target; turnSpeed = 0; }
+    wakeLanyard();
+};
 lanyardCard.addEventListener('pointerdown', (event) => {
     if (event.button || grab) return; // a second finger does not take over
     ptr.x = event.clientX; ptr.y = event.clientY; // a touch has not moved yet
@@ -514,35 +528,165 @@ lanyardCard.addEventListener('pointerdown', (event) => {
     const dx = cardBottom.x - cardTop.x, dy = cardBottom.y - cardTop.y;
     const at = Math.min(1, Math.max(0, ((x - cardTop.x) * dx + (y - cardTop.y) * dy) / CARD ** 2));
     const held = { x: cardTop.x + dx * at, y: cardTop.y + dy * at };
-    grab = { at, ...held, dx: x - held.x, dy: y - held.y, pressX: ptr.x, pressY: ptr.y };
+    grab = { id: event.pointerId, at, ...held, dx: x - held.x, dy: y - held.y, pressX: ptr.x, pressY: ptr.y };
     dragged = false;
     lanyardCard.setPointerCapture(event.pointerId);
     wakeLanyard();
 });
 lanyardCard.addEventListener('pointermove', (event) => {
-    if (grab && Math.hypot(event.clientX - grab.pressX, event.clientY - grab.pressY) > 6) dragged = true;
+    if (event.pointerId === grab?.id && Math.hypot(event.clientX - grab.pressX, event.clientY - grab.pressY) > 6) dragged = true;
 });
-lanyardCard.addEventListener('lostpointercapture', () => { grab = null; }); // also fires after pointerup and pointercancel
+lanyardCard.addEventListener('lostpointercapture', (event) => { if (event.pointerId === grab?.id) grab = null; }); // also fires after pointerup and pointercancel
 // A click anywhere on the card turns it over, a drag does not. On the card, not the button: pointer capture sends the
 // click here, and the button's keyboard click (detail 0) bubbles up.
 lanyardCard.addEventListener('click', (event) => {
     if (dragged && event.detail) return;
     const flipped = lanyardCard.classList.toggle('flipped');
-    turnTarget = flipped ? 180 : 0;
-    if (reduce) twist.fill(turnTarget);
-    wakeLanyard();
+    const box = lanyardCard.getBoundingClientRect();
+    const side = event.detail && event.clientX < box.left + box.width / 2 ? -1 : 1; // the pressed side swings away; turning back always unwinds the strap
+    // clicked while it peeks: carry on from that turn instead of unwinding through the front
+    turnLanyard(flipped ? (peeking ? turnTarget : 180 * side) : 0, TURN_KICK);
+    peeking = false;
     flipButton.setAttribute('aria-pressed', flipped);
     lanyardCard.querySelectorAll('.lanyard-face').forEach((face, i) => { face.inert = flipped !== (i === 1); });
 });
 if (!reduce) {
-    // a push the first time it comes into view
+    // falls in from the right the first time it comes into view
     new IntersectionObserver(([entry], observer) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        chain.slice(1).forEach((p) => { p.px -= p.y / 110; });
+        chain.forEach((p) => { p.px = p.x = p.y * Math.sin(1.2); p.py = p.y *= Math.cos(1.2); });
+        lanyard.parentElement.getAnimations().forEach((fade) => { fade.currentTime = 0; }); // a late script must not make a visible card jump
         wakeLanyard();
     }, { threshold: .4 }).observe(lanyard);
+    // now and then it turns over by itself and straight back, unless someone is using it
+    const peek = () => {
+        if (!motionPaused && !document.hidden && scrollY < innerHeight / 2 && !grab && !turnTarget && !lanyardCard.matches(':hover, :focus-within')) {
+            peeking = true;
+            turnLanyard(Math.random() < .5 ? -180 : 180, TURN_KICK * .4);
+        }
+        setTimeout(peek, 8000 + Math.random() * 12000);
+    };
+    setTimeout(peek, 6000 + Math.random() * 6000);
 }
+
+// "My Skills": two orbits crossing like an atom. Both turn the same way, half a step apart, so discs never meet where the
+// orbits cross (opposite directions would make them pass through each other). Dragging spins it, a click brings a skill to the front.
+const orbit = document.getElementById('orbit');
+const orbitItems = [...orbit.querySelectorAll('.orbit-item')];
+const orbitLines = orbit.querySelectorAll('ellipse');
+const PER_ORBIT = Math.ceil(orbitItems.length / 2), ORBIT_STEP = 360 / PER_ORBIT;
+let orbitAngle = 90, orbitSpin = 0, orbitGoal = null, orbitSpread = reduce ? 1 : 0, orbitTime = 0; // degrees, degrees per second
+let orbitVisible = false, orbitWidth = 0, orbitHeight = 0, orbitFront = null, orbitDrag = null, orbitDragged = false;
+// true only after a real mouse move: a disc that glides under a resting pointer, or stays :hover after a tap, is not chosen
+let orbitHover = false;
+const orbitChosen = () => orbitItems.find((item) => item.matches(orbitHover ? ':hover, :has(:focus-visible)' : ':has(:focus-visible)'));
+
+const orbitOffset = (i) => (i % PER_ORBIT) * ORBIT_STEP + (i < PER_ORBIT ? 0 : ORBIT_STEP / 2);
+const drawOrbit = () => {
+    const disc = orbitItems[0].querySelector('.orbit-disc').offsetWidth;
+    const tilt = (orbitWidth < 1000 ? 3 : 16) * Math.PI / 180; // steeper on a narrow screen makes the discs overlap
+    // the largest ellipse that, once tilted, still fits the box; 42: half of the longest name, 32: the name under a disc
+    const reachX = orbitWidth / 2 - Math.max(disc * .6, 42), reachY = orbitHeight / 2 - disc * .5 - 32;
+    const cos2 = Math.cos(tilt) ** 2, sin2 = Math.sin(tilt) ** 2;
+    const rx = Math.sqrt((reachX ** 2 * cos2 - reachY ** 2 * sin2) / (cos2 - sin2));
+    const ry = Math.sqrt((reachY ** 2 * cos2 - reachX ** 2 * sin2) / (cos2 - sin2));
+    orbitLines.forEach((line, i) => {
+        line.setAttribute('rx', rx * orbitSpread);
+        line.setAttribute('ry', ry * orbitSpread);
+        line.setAttribute('transform', `translate(${orbitWidth / 2} ${orbitHeight / 2}) rotate(${(i ? -tilt : tilt) * 180 / Math.PI})`);
+    });
+    let front = null, nearest = -2;
+    orbitItems.forEach((item, i) => {
+        const angle = (orbitAngle + orbitOffset(i)) * Math.PI / 180, lean = i < PER_ORBIT ? tilt : -tilt;
+        const x = rx * Math.cos(angle) * orbitSpread, y = ry * Math.sin(angle) * orbitSpread, depth = Math.sin(angle); // 1 front, -1 back
+        item.style.transform = `translate(${x * Math.cos(lean) - y * Math.sin(lean)}px, ${x * Math.sin(lean) + y * Math.cos(lean)}px) scale(${.92 + .13 * depth})`;
+        item.style.opacity = .75 + .25 * depth;
+        item.style.zIndex = Math.round(20 + 9 * depth);
+        if (depth > nearest) { nearest = depth; front = item; }
+    });
+    const shown = orbitChosen() ?? front;
+    if (shown === orbitFront) return;
+    orbitFront?.classList.remove('active');
+    orbitFront = shown;
+    shown.classList.add('active');
+    const { name, type, use } = shown.querySelector('button').dataset;
+    [['orbit-type', type], ['orbit-name', name], ['orbit-use', use]].forEach(([id, text]) => {
+        const line = document.getElementById(id);
+        line.textContent = text;
+        if (!reduce) line.animate([{ opacity: 0, transform: 'translateY(10px)' }, {}], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+    });
+};
+const moveOrbit = (time) => {
+    if (!orbitVisible) return false;
+    const seconds = Math.min(.05, (time - orbitTime) / 1000); // after a pause, continue instead of jumping
+    orbitTime = time;
+    orbitSpread = lerp(orbitSpread, 1, 1 - Math.exp(-3 * seconds));
+    if (orbitGoal !== null) {
+        orbitAngle = reduce ? orbitGoal : lerp(orbitAngle, orbitGoal, 1 - Math.exp(-6 * seconds));
+        if (Math.abs(orbitGoal - orbitAngle) < .2) orbitGoal = null;
+    } else if (!orbitDrag) {
+        orbitSpin = lerp(orbitSpin, reduce || motionPaused || orbitChosen() ? 0 : 9, 1 - Math.exp(-2.5 * seconds));
+        orbitAngle += orbitSpin * seconds;
+    }
+    drawOrbit();
+    return !(reduce || motionPaused) || orbitSpread < .999 || !!orbitDrag || orbitGoal !== null || Math.abs(orbitSpin) > .1;
+};
+orbit.classList.add('orbit-ready');
+new ResizeObserver(() => { orbitWidth = orbit.clientWidth; orbitHeight = orbit.clientHeight; drawOrbit(); }).observe(orbit);
+new IntersectionObserver(([entry]) => { orbitVisible = entry.isIntersecting; if (orbitVisible) wake(); }).observe(orbit);
+orbit.addEventListener('pointerdown', (event) => {
+    if (event.button || orbitDrag) return;
+    const box = orbit.getBoundingClientRect();
+    const side = event.clientY < box.top + box.height / 2 ? 1 : -1; // the far side runs the other way, so the grabbed disc follows the pointer
+    orbitDrag = { id: event.pointerId, side, startX: event.clientX, x: event.clientX, time: event.timeStamp };
+    orbitDragged = false;
+});
+orbit.addEventListener('pointermove', (event) => {
+    orbitHover = event.pointerType === 'mouse';
+    if (event.pointerId !== orbitDrag?.id) return; // the page-wide pointermove already wakes the loop for the hovered name
+    if (!orbitDragged) {
+        if (Math.abs(event.clientX - orbitDrag.startX) < 6) return;
+        orbitDragged = true;
+        orbitGoal = null;
+        orbit.setPointerCapture(event.pointerId); // only now, so a plain click still lands on the disc
+    }
+    const turned = orbitDrag.side * (event.clientX - orbitDrag.x) / (orbitWidth / 2) * 180 / Math.PI;
+    orbitAngle += turned;
+    orbitSpin = Math.max(-300, Math.min(300, lerp(orbitSpin, turned / Math.max(1, event.timeStamp - orbitDrag.time) * 1000, .4)));
+    orbitDrag.x = event.clientX; orbitDrag.time = event.timeStamp;
+    wake();
+});
+const endOrbitDrag = (event) => {
+    if (event.pointerId !== orbitDrag?.id) return;
+    if (reduce || event.timeStamp - orbitDrag.time > 100) orbitSpin = 0; // held still before letting go: no throw
+    orbitDrag = null;
+    wake();
+};
+addEventListener('pointerup', endOrbitDrag);
+addEventListener('pointercancel', endOrbitDrag);
+orbitItems.forEach((item, i) => {
+    item.addEventListener('click', (event) => {
+        if (orbitDragged && event.detail) return;
+        const goal = 90 - orbitOffset(i);
+        orbitHover = false;
+        orbitGoal = goal + 360 * Math.round((orbitAngle - goal) / 360); // the short way round
+        orbitSpin = 0;
+        wake();
+    });
+    item.addEventListener('focusin', wake);
+});
+
+// "Jeda animasi" in the menu stops everything that moves by itself; dragging and clicking still work
+const motionToggle = document.getElementById('motion-toggle');
+if (reduce) motionToggle.remove(); // nothing moves by itself there
+motionToggle.addEventListener('click', () => {
+    motionPaused = !motionPaused;
+    motionToggle.textContent = motionPaused ? 'Lanjutkan animasi' : 'Jeda animasi';
+    pauseRibbon?.(motionPaused);
+    menuToggle.focus({ preventScroll: true }); // the menu closes and takes the focused button with it
+    wake();
+});
 
 // Menu: closes on a link, a click outside or Escape; while closed its links are inert, so Tab skips them
 const menu = document.getElementById('menu');

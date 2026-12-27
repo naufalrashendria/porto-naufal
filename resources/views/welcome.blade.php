@@ -30,9 +30,9 @@
         ['Flex Mansion', 'Toko • HR • Finance', '2026', 'Aplikasi web internal', '/images/projects/flexmansion.webp',
             'Sistem untuk mengelola perusahaan Flex Mansion dalam satu dashboard: stok, penjualan, customer, dan komisi toko, data karyawan dan kehadiran, sampai pengeluaran dan laba rugi. Aplikasinya bersifat internal, jadi hanya bisa dilihat lewat gambar.',
             '/images/projects/flexmansion.webp', '#c9a86a'],
-        ['MyLaundry', 'Laravel • Tailwind', '2026', 'Aplikasi web', '/images/projects/mylaundry.svg',
-            'Aplikasi laundry dengan tiga peran: admin & karyawan mengelola layanan dan transaksi, pelanggan membuat dan membatalkan pesanan.',
-            'https://github.com/naufalrashendria/MyLaundry', '#1f8f9e'],
+        ['TangkisKu', 'Laravel • Midtrans • SQLite', '2026', 'Website sewa lapangan', '/images/projects/tangkisku.webp',
+            'Sistem sewa lapangan badminton. Pelanggan melihat jam kosong, memesan, membayar online lewat Midtrans, lalu mendapat e-tiket berisi kode QR. Pengelola mengatur lapangan, jadwal, dan harga, melayani check-in, serta memantau pendapatan dan okupansi dari satu dashboard.',
+            '/images/projects/tangkisku.webp', '#17603a'],
         ['POS Naufal App', 'Python • Kivy • Firebase', '2026', 'Aplikasi mobile', '/images/projects/pos-naufal.svg',
             'Aplikasi kasir Android: login, katalog & stok produk, scan barcode, keranjang, dan cetak struk ke printer thermal.',
             'https://github.com/naufalrashendria/projek-aplikasi', '#5b7a1c'],
@@ -40,21 +40,27 @@
             'Situs yang sedang kamu buka. Foto di bagian Tentang digambar ulang dari puluhan ribu partikel WebGL.',
             'https://github.com/naufalrashendria', '#2f5d4a'],
     ];
-    // Tempat, judul, periode, label, cerita singkat; terbaru di atas. Periode dan cerita yang kosong tidak ditampilkan.
+    // Id bagian => judul bagian, lalu isinya: tempat, judul, periode, label, cerita singkat; terbaru di atas. Periode dan cerita yang kosong tidak ditampilkan.
     $timelines = [
-        'Education' => [
-            ['Politeknik Elektronika Negeri Surabaya', 'Mahasiswa', 'Sekarang', 'Perguruan tinggi', ''],
+        'education' => ['Pendidikan', [
+            ['Politeknik Elektronika Negeri Surabaya', 'Teknik Informatika', 'Sekarang', 'Perguruan tinggi', ''],
             ['SMKN 1 Kota Kediri', 'Teknik Komputer dan Jaringan', '', 'SMK', ''],
-        ],
-        'Experience' => [
+        ]],
+        'experience' => ['Pengalaman', [
             ['PT Ordo Teknologi Karya', 'Web Developer', 'Jan 2026 – Jun 2026', 'Magang',
                 'Membantu tim mengembangkan aplikasi web dengan Laravel dan Tailwind. Saya membuat tampilan halaman dari desain, menghubungkannya ke database, dan memperbaiki bug. Di sini saya belajar bekerja dalam tim dan menulis kode yang mudah dilanjutkan orang lain.'],
-        ],
+        ]],
     ];
-    // Nama skill => nama file ikon di public/images/skills (ikon dari simpleicons.org).
+    // Nama skill => ikon di public/images/skills (dari simpleicons.org), jenis, dipakai untuk apa. Empat pertama di orbit satu, sisanya di orbit dua.
     $skills = [
-        'HTML5' => 'html5', 'JavaScript' => 'javascript', 'Tailwind CSS' => 'tailwindcss', 'PHP' => 'php',
-        'Laravel' => 'laravel', 'Python' => 'python', 'Firebase' => 'firebase', 'GitHub' => 'github',
+        'HTML5' => ['html5', 'Frontend', 'Dipakai di Portofolio Ini'],
+        'JavaScript' => ['javascript', 'Frontend', 'Dipakai di Portofolio Ini'],
+        'Tailwind CSS' => ['tailwindcss', 'Frontend', 'Dipakai di Portofolio Ini'],
+        'PHP' => ['php', 'Backend', 'Dipakai di TangkisKu'],
+        'Laravel' => ['laravel', 'Backend', 'Dipakai di TangkisKu'],
+        'Python' => ['python', 'Mobile', 'Dipakai di POS Naufal App'],
+        'Firebase' => ['firebase', 'Database', 'Dipakai di POS Naufal App'],
+        'GitHub' => ['github', 'Tools', 'Tempat menyimpan kode'],
     ];
     // Splits a title into letters that rise one by one (.letter in app.css); $start continues the stagger of a previous part.
     $letters = function (string $text, int $start = 0): string {
@@ -77,7 +83,7 @@
             </button>
             <div id="menu-panel" inert data-lenis-prevent class="absolute -right-2.5 -top-2.5 max-h-[calc(100svh-20px)] w-[300px] overflow-y-auto rounded-[25px] border border-white/10 bg-[#24261e]/95 px-10 pb-10 pt-20 backdrop-blur-sm">
                 <nav aria-label="Menu utama" class="flex flex-col gap-3.5">
-                    @foreach (['about' => 'Tentang', 'works' => 'Proyek', 'education' => 'Education', 'experience' => 'Experience', 'skills' => 'Skill', 'contact' => 'Kontak'] as $id => $label)
+                    @foreach (['about' => 'Tentang', 'works' => 'Proyek', 'education' => 'Pendidikan', 'experience' => 'Pengalaman', 'skills' => 'Keahlian', 'contact' => 'Kontak'] as $id => $label)
                         <a href="#{{ $id }}" style="--i:{{ $loop->index }}" class="menu-link text-[42px] leading-none tracking-tight hover:text-[var(--accent)]">{{ $label }}</a>
                     @endforeach
                 </nav>
@@ -86,6 +92,7 @@
                         <a href="{{ $url }}" target="_blank" rel="noopener" style="--i:{{ $loop->index + 3 }}" class="menu-link hover:text-[var(--accent)]">{{ $label }}</a>
                     @endforeach
                     <a href="mailto:{{ $email }}" style="--i:4" class="menu-link hover:text-[var(--accent)]">Email</a>
+                    <button type="button" id="motion-toggle" style="--i:5" class="menu-link min-h-11 text-left hover:text-[var(--accent)]">Jeda animasi</button>
                 </div>
             </div>
         </div>
@@ -120,18 +127,17 @@
                 <svg aria-hidden="true" class="lanyard-strap">
                     <defs>
                         <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f1f2ec"/><stop offset=".45" stop-color="#a3a59b"/><stop offset="1" stop-color="#d9dad2"/></linearGradient>
-                        {{-- clamp and tab in one piece; the tab goes over the card's edge into the slot --}}
-                        <symbol id="lanyard-clip" viewBox="0 -20 60 66"><path d="M17 8h26v29a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" fill="#8b8d83"/><path d="M20 8h20v27H20z" fill="url(#metal)"/><rect x="6" y="-16" width="48" height="28" rx="5" fill="url(#metal)"/><circle cx="30" cy="25" r="4" fill="#5b5d54"/></symbol>
+                        {{-- clamp and ring in one piece; the ring goes over the card's edge into the slot --}}
+                        <symbol id="lanyard-clip" viewBox="0 -20 60 66"><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="#5b5d54" stroke-width="6"/><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="url(#metal)" stroke-width="4"/><rect x="6" y="-16" width="48" height="26" rx="4" fill="url(#metal)"/><path d="M8 -11H52" stroke="#fff" stroke-opacity=".6"/></symbol>
                     </defs>
-                    <path class="strap-band" d="M-18 0H18V190H-18z" fill="#1b1d17" stroke="#34372c" stroke-width="2"/>
-                    <path class="strap-stitch" d="M-15 0V190" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
-                    <path class="strap-stitch" d="M15 0V190" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
-                    <g fill="var(--fg)" font-size="17" font-weight="800" text-anchor="middle" dominant-baseline="central">
-                        {{-- printed upwards from the clamp, one <text> per letter so each can turn with the strap --}}
-                        @php($at = 158)
-                        @foreach (array_reverse(str_split('FAL /// NAUFAL')) as $letter)
-                            @if ($letter !== ' ')<text data-at="{{ $at }}" transform="matrix(0 1 -1 0 0 {{ $at }})">{{ $letter }}</text>@endif
-                            @php($at -= ctype_alpha($letter) ? 12.5 : 8)
+                    <path class="strap-band" d="M-20 0H20V190H-20z" fill="#1c1e19"/>
+                    <path class="strap-edge" d="M-20 0V190" stroke="#ecece433"/>
+                    <path class="strap-edge" d="M20 0V190" stroke="#ecece433"/>
+                    <g fill="var(--fg)" font-size="19" font-weight="800" text-anchor="middle" dominant-baseline="central">
+                        {{-- badge and name, with the end of the previous name above; one element per letter so each can turn with the strap --}}
+                        <g data-at="66" transform="matrix(0 1 -1 0 0 66)"><circle r="10.5" fill="none" stroke="var(--fg)" stroke-width="2"/><text font-size="13" font-style="italic">N</text></g>
+                        @foreach ([11 => 'u', 21 => 'f', 31 => 'a', 40 => 'l', 88 => 'N', 101 => 'a', 113 => 'u', 123 => 'f', 133 => 'a', 142 => 'l'] as $at => $letter)
+                            <text data-at="{{ $at }}" transform="matrix(0 1 -1 0 0 {{ $at }})">{{ $letter }}</text>
                         @endforeach
                     </g>
                 </svg>
@@ -165,9 +171,9 @@
                         <div class="lanyard-face lanyard-back" inert>
                             <svg aria-hidden="true" class="lanyard-clip"><use href="#lanyard-clip"/></svg>
                             <div class="lanyard-print">
-                                {{-- encodes $links['GitHub']; regenerate the file if that URL changes --}}
-                                <img src="/images/qr-github.svg" alt="Kode QR ke GitHub Naufal" width="190" height="190" loading="lazy" draggable="false" class="mx-auto mt-12 rounded-2xl bg-[var(--fg)] p-5">
-                                <p class="mt-3 text-center text-sm font-semibold">{{ '@'.basename($links['GitHub']) }}</p>
+                                {{-- the badge printed on the strap, large --}}
+                                <p aria-hidden="true" class="mx-auto mt-16 grid size-40 place-items-center rounded-full border-[6px] border-[var(--fg)] pr-2 text-[96px] font-extrabold italic leading-none">N</p>
+                                <p class="mt-5 text-center text-sm font-semibold">{{ '@'.basename($links['GitHub']) }}</p>
                                 <div class="absolute bottom-5 left-5">
                                     <p class="text-5xl font-extrabold italic leading-none tracking-tighter">PENS</p>
                                     <p class="micro-label mt-2 max-w-[150px]">Terbuka untuk proyek</p>
@@ -186,7 +192,7 @@
     {{-- overflow-x-clip: the particle canvas reaches past the photo and must not widen the page --}}
     <section id="about" class="overflow-x-clip">
       <div class="mx-auto max-w-[1280px] px-6 pb-16 pt-24 md:px-10 md:pb-20 md:pt-32">
-        <h2 data-reveal="letters" class="mb-10 text-5xl font-extrabold uppercase leading-none tracking-tighter md:mb-14 md:text-8xl">
+        <h2 data-reveal="letters" class="mb-10 text-5xl font-extrabold uppercase leading-none tracking-tight md:mb-14 md:text-8xl">
             <span class="sr-only">Tentang</span>
             <span aria-hidden="true">{!! $letters('Tentang') !!}<span class="text-[var(--accent)]">{!! $letters('.', 7) !!}</span></span>
         </h2>
@@ -206,7 +212,7 @@
     </section>
 
     <section id="works" class="project-showcase overflow-clip pb-24 pt-16 md:pb-32 md:pt-24">
-        <h2 data-reveal="letters" class="mb-10 text-5xl font-extrabold uppercase leading-none tracking-tighter md:mb-14 md:text-8xl">
+        <h2 data-reveal="letters" class="mb-10 text-5xl font-extrabold uppercase leading-none tracking-tight md:mb-14 md:text-8xl">
             <span class="sr-only">Proyek pilihan</span>
             {{-- 6 copies: slides left by exactly one copy (see .title-track), so the row never runs out on wide screens --}}
             <span aria-hidden="true" class="title-track flex w-max select-none">
@@ -238,9 +244,9 @@
     </section>
 
     <div class="mx-auto grid max-w-[1280px] gap-16 overflow-x-clip px-6 pt-20 md:grid-cols-2 md:gap-12 md:px-10 md:pt-32 lg:gap-20">
-        @foreach ($timelines as $title => $items)
-            <section id="{{ strtolower($title) }}">
-                <h2 data-reveal="letters" class="mb-10 font-extrabold uppercase leading-none tracking-tighter md:mb-14" style="font-size:clamp(40px,5vw,68px)">
+        @foreach ($timelines as $id => [$title, $items])
+            <section id="{{ $id }}">
+                <h2 data-reveal="letters" class="mb-10 font-extrabold uppercase leading-none tracking-tight md:mb-14" style="font-size:clamp(40px,5vw,68px)">
                     <span class="sr-only">{{ $title }}</span>
                     <span aria-hidden="true">{!! $letters($title) !!}</span>
                 </h2>
@@ -251,11 +257,11 @@
                             {{-- the newest item is lit, the others light up on hover --}}
                             <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-full border font-bold tabular-nums transition-colors duration-300 {{ $loop->first ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--bg)] shadow-[0_0_24px_#c9ec2259]' : 'border-[#ecece440] text-[#ecece4b3] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]' }}">{{ $loop->iteration }}</span>
                             <div class="min-w-0 flex-1 pt-2 transition-opacity duration-300 {{ $loop->first ? '' : 'opacity-70 group-hover:opacity-100' }}">
-                                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                                    <p class="text-base font-semibold text-[#ecece4cc] md:text-lg">{{ $place }}</p>
+                                <h3 class="text-2xl font-bold leading-tight tracking-tight">{{ $place }}</h3>
+                                <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                                    <p class="text-base font-semibold text-[#ecece4cc] md:text-lg">{{ $name }}</p>
                                     @if ($period)<p class="shrink-0 rounded-full border border-[#ecece440] px-3 py-1 font-mono text-xs text-[#ecece4cc]">{{ $period }}</p>@endif
                                 </div>
-                                <h3 class="mt-2 text-2xl font-bold leading-tight tracking-tight md:text-3xl">{{ $name }}</h3>
                                 <p class="mt-3 inline-block rounded-md border border-[#ecece426] bg-[#ecece40d] px-2.5 py-1 text-sm text-[#ecece4cc]">{{ $tag }}</p>
                                 @if ($desc)<p class="mt-4 text-base leading-relaxed text-[#ecece4cc]">{{ $desc }}</p>@endif
                             </div>
@@ -268,26 +274,33 @@
 
     <section id="skills" class="overflow-x-clip py-20 md:py-32">
         <div class="mx-auto max-w-[1280px] px-6 md:px-10">
-            <h2 data-reveal="letters" class="mb-8 font-extrabold uppercase leading-[.85] tracking-tighter md:mb-12" style="font-size:clamp(40px,8vw,104px)">
-                <span class="sr-only">My Skills</span>
-                <span aria-hidden="true">{!! $letters('My Skills') !!}</span>
+            <h2 data-reveal="letters" class="mb-8 font-extrabold uppercase leading-[.85] tracking-tight md:mb-12" style="font-size:clamp(40px,8vw,104px)">
+                <span class="sr-only">Keahlian</span>
+                <span aria-hidden="true">{!! $letters('Keahlian') !!}</span>
             </h2>
         </div>
-        <div class="grid grid-cols-1 gap-4 md:gap-6" style="font-size:clamp(24px,3.6vw,48px)">
-            @foreach (array_chunk($skills, 4, true) as $row)
-                <div data-reveal style="--d:{{ $loop->index * .12 }}s" class="skill-row flex">
-                    {{-- 4 copies, each sliding by its own width, so the loop has no gap on wide screens --}}
-                    @for ($i = 0; $i < 4; $i++)
-                        <ul @if ($i) aria-hidden="true" @endif class="skill-set flex gap-4 pr-4 md:gap-6 md:pr-6">
-                            @foreach ($row as $name => $icon)
-                                <li style="--icon:url('/images/skills/{{ $icon }}.svg')" class="flex items-center gap-[.5em] whitespace-nowrap rounded-full border border-[#ecece440] px-[.9em] py-[.55em] font-semibold leading-none tracking-tight transition-colors duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--bg)]">
-                                    <span aria-hidden="true" class="skill-icon"></span>{{ $name }}
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endfor
-                </div>
-            @endforeach
+        {{-- two crossing orbits, placed and turned by app.js (.orbit-ready); without JS the skills are a plain wrapping list --}}
+        <div id="orbit" data-reveal class="relative mx-auto max-w-[1100px] px-6 md:px-10">
+            <svg aria-hidden="true" class="orbit-lines absolute inset-0 hidden h-full w-full" fill="none" stroke="url(#orbit-fade)" stroke-width="1.5">
+                <defs><linearGradient id="orbit-fade" x2="0" y2="1"><stop stop-color="var(--fg)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>
+                <ellipse/><ellipse/>
+            </svg>
+            <div aria-hidden="true" class="orbit-center hidden">
+                <p id="orbit-type" class="micro-label"></p>
+                <p id="orbit-name" class="mt-2 text-[26px] font-extrabold leading-none tracking-tighter md:text-6xl"></p>
+                <p id="orbit-use" class="mx-auto mt-3 max-w-[130px] text-sm leading-snug text-[#ecece4b3] md:max-w-none md:text-base"></p>
+            </div>
+            <ul class="flex flex-wrap justify-center gap-4">
+                @foreach ($skills as $name => [$icon, $type, $use])
+                    <li class="orbit-item" style="--icon:url('/images/skills/{{ $icon }}.svg')">
+                        <button type="button" data-name="{{ $name }}" data-type="{{ $type }}" data-use="{{ $use }}" class="group flex flex-col items-center gap-2">
+                            <span class="orbit-disc"><span aria-hidden="true" class="skill-icon"></span></span>
+                            <span class="orbit-label text-sm font-semibold">{{ $name }}</span>
+                            <span class="sr-only">{{ $type }}. {{ $use }}</span>
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
 
@@ -298,6 +311,7 @@
                     <span class="sr-only">Ada proyek atau pertanyaan? Email saya.</span>
                     <span aria-hidden="true">{!! $letters('Ada proyek atau pertanyaan? Email saya.') !!}</span>
                 </h2>
+                <p data-reveal style="--d:.15s" class="mt-5 text-base text-[#ecece4cc] md:text-lg">Terbuka untuk proyek web dan Android.</p>
                 <div data-reveal style="--d:.2s" class="mt-8 flex flex-wrap items-center gap-3">
                     <a href="mailto:{{ $email }}" class="micro-label inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-6 !text-[var(--bg)] transition-colors duration-300 hover:bg-[var(--fg)] hover:!text-[var(--bg)]">Kirim email</a>
                 </div>
@@ -318,13 +332,13 @@
 </main>
 
 <footer class="py-6">
-    <div class="micro-label mx-auto flex max-w-[1280px] flex-col gap-3 !text-[var(--fg)] opacity-60 sm:flex-row sm:justify-between sm:gap-4 px-6 md:px-10">
+    <div class="micro-label mx-auto flex max-w-[1280px] flex-col gap-3 !text-[var(--fg)] opacity-60 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-6 md:px-10">
         <span>© {{ date('Y') }} Naufal</span>
         <span>Dibuat dengan Laravel</span>
-        <a href="#top" class="hover:!text-[var(--accent)]">Kembali ke atas ↑</a>
+        <a href="#top" class="inline-flex min-h-11 items-center hover:!text-[var(--accent)]">Kembali ke atas ↑</a>
     </div>
 </footer>
-{{-- Project preview: follows the pointer over a cover while the ring counts down to the detail dialog (app.js) --}}
+{{-- Project preview: follows the pointer over a cover (app.js) --}}
 <div id="project-preview" aria-hidden="true">
     <div class="preview-panel">
         <div class="preview-strip">
@@ -334,8 +348,7 @@
         </div>
     </div>
     <div class="preview-ring">
-        <svg viewBox="0 0 80 80" class="absolute inset-0 -rotate-90" fill="none" stroke="currentColor" stroke-width="3"><circle cx="40" cy="40" r="35" opacity=".2"/><circle id="preview-arc" cx="40" cy="40" r="35" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
-        <span id="preview-count" class="text-2xl font-bold tabular-nums">3</span>
+        <span class="text-sm font-bold">Lihat</span>
     </div>
 </div>
 <dialog id="project-detail" aria-labelledby="detail-title" data-lenis-prevent class="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-32px))] overflow-y-auto rounded-3xl border border-[#ecece426] bg-[#151611] text-[var(--fg)] backdrop:bg-black/75">
