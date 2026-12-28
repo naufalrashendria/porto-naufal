@@ -765,6 +765,10 @@ function drawEffect(stage: Stage, fx: Effect, p: Props, ptr: Pointer, _clock: nu
         ctx.save()
         ctx.translate(Math.round(x), Math.round(y))
         ctx.fillStyle = cssRgba(parseColor(p.color, [0.875, 0.227, 0.251, 1]))
+        // changed from the Originkit original: a dark outline, so the arrow shows on light areas and on buttons of its own colour
+        ctx.strokeStyle = "#0c0d11"
+        ctx.lineWidth = ac * 2
+        ctx.stroke(fx.cursorPath)
         ctx.fill(fx.cursorPath)
         ctx.restore()
     }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Naufal Rashendria Syairianto | Web Developer</title>
     <meta name="description" content="Portofolio Naufal, mahasiswa PENS yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
-    <meta name="theme-color" content="#0e0f0c">
+    <meta name="theme-color" content="#0c0d11">
     <meta property="og:title" content="Naufal Rashendria Syairianto | Web Developer">
     <meta property="og:description" content="Portofolio Naufal, mahasiswa PENS yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
     <meta property="og:image" content="{{ asset('images/naufal.webp') }}">
@@ -13,7 +13,7 @@
     <meta property="og:url" content="{{ url('/') }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="{{ url('/') }}">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5f5f0'/%3E%3Ctext x='7' y='23' font-family='Arial' font-weight='800' font-size='19' fill='%23171815'%3EN%3C/text%3E%3Ccircle cx='25' cy='21' r='2.6' fill='%23c9ec22'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f5f3fc'/%3E%3Ctext x='7' y='23' font-family='Arial' font-weight='800' font-size='19' fill='%2315161b'%3EN%3C/text%3E%3Ccircle cx='25' cy='21' r='2.6' fill='%23ffa57a'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -45,10 +45,10 @@
             '/images/projects/tangkisku.webp', '#17603a'],
         ['POS Naufal App', 'Python • Kivy • Firebase', '2026', 'Aplikasi mobile', '/images/projects/pos-naufal.svg',
             'Aplikasi kasir Android: login, katalog & stok produk, scan barcode, keranjang, dan cetak struk ke printer thermal.',
-            'https://github.com/naufalrashendria/projek-aplikasi', '#5b7a1c'],
+            'https://github.com/naufalrashendria/projek-aplikasi', '#191a21'],
         ['Portofolio Ini', 'Laravel • Tailwind • WebGL', '2026', 'Website', '/images/projects/portofolio.webp',
             'Situs yang sedang kamu buka. Foto di bagian Tentang digambar ulang dari puluhan ribu partikel WebGL.',
-            'https://github.com/naufalrashendria', '#2f5d4a'],
+            'https://github.com/naufalrashendria', '#171a2b'],
     ];
     // Id bagian => judul bagian, lalu isinya: tempat, judul, periode, label, cerita singkat; terbaru di atas. Periode dan cerita yang kosong tidak ditampilkan.
     $timelines = [
@@ -110,7 +110,7 @@
             <button type="button" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu-panel" class="relative z-10 block h-10 w-25 overflow-hidden rounded-full bg-(--accent) font-semibold uppercase tracking-tight text-(--bg)">
                 <span aria-hidden="true" class="menu-slider"><span data-text="Menu">Menu</span><span data-text="Tutup">Tutup</span></span>
             </button>
-            <div id="menu-panel" inert data-lenis-prevent class="absolute -right-2.5 -top-2.5 max-h-[calc(100svh-20px)] w-75 overflow-y-auto rounded-[25px] border border-white/10 bg-[#24261e]/95 px-10 pb-10 pt-20 backdrop-blur-sm">
+            <div id="menu-panel" inert data-lenis-prevent class="absolute -right-2.5 -top-2.5 max-h-[calc(100svh-20px)] w-75 overflow-y-auto rounded-[25px] border border-white/10 bg-[#22242c]/95 px-10 pb-10 pt-20 backdrop-blur-sm">
                 <nav aria-label="Menu utama" class="flex flex-col gap-3.5">
                     @foreach (['about' => 'Tentang', 'works' => 'Proyek', 'education' => 'Pendidikan', 'experience' => 'Pengalaman', 'skills' => 'Keahlian', 'contact' => 'Kontak'] as $id => $label)
                         <a href="#{{ $id }}" style="--i:{{ $loop->index }}" class="menu-link text-[42px] leading-none tracking-tight hover:text-(--accent)">{{ $label }}</a>
@@ -129,13 +129,14 @@
 </header>
 
 <main>
-    <section id="top" class="relative flex h-svh min-h-190 max-[359px]:min-h-212.5 flex-col justify-end md:min-h-150 md:justify-center overflow-hidden border-b border-[#ecece41f]">
-        {{-- Originkit Ribbon Glow (React) is mounted here by app.js --}}
-        <div id="hero-ribbon" aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_75%_30%,rgba(201,236,34,.16),transparent_70%),radial-gradient(ellipse_60%_40%_at_90%_55%,rgba(31,167,184,.14),transparent_70%),var(--bg)]"></div>
-        {{-- darkens the ribbon behind the text: from below on phones, from the left next to the card --}}
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_4%,rgba(14,15,12,.82)_32%,rgba(14,15,12,.55)_50%,transparent_68%)] md:bg-[linear-gradient(to_top,var(--bg),transparent_25%),linear-gradient(to_right,var(--bg),rgba(14,15,12,.75)_40%,transparent_72%)]"></div>
+    <section id="top" class="relative flex h-svh min-h-190 max-[359px]:min-h-212.5 flex-col justify-end md:min-h-150 md:justify-center overflow-hidden border-b border-[#efedf21f]">
+        {{-- Originkit Glimmer Vale (React) is mounted here by app.js --}}
+        <div id="hero-background" aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_75%_30%,rgba(182,168,255,.16),transparent_70%),radial-gradient(ellipse_60%_40%_at_90%_55%,rgba(255,154,107,.14),transparent_70%),var(--bg)]"></div>
+        {{-- darkens the background behind the text: from below on phones, from the left next to the card --}}
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_4%,rgba(12,13,17,.82)_32%,rgba(12,13,17,.55)_50%,transparent_68%)] md:bg-[linear-gradient(to_top,var(--bg),transparent_25%),linear-gradient(to_right,rgba(12,13,17,.5),rgba(12,13,17,.45)_40%,transparent_72%)]"></div>
         <div class="relative mx-auto w-full max-w-7xl px-6 pb-10 md:px-10 md:pb-0 md:pt-20">
-            <p class="hero-in micro-label" style="--d:.1s">Halo, saya</p>
+            {{-- its own dark patch: on tablets and small phones it lies over the bright hill --}}
+            <p class="hero-in micro-label -ml-3 w-fit rounded-full bg-(--bg)/60 px-3 py-1" style="--d:.1s">Halo, saya</p>
             <h1 data-reveal="letters" class="mt-3 text-[17vw] font-extrabold leading-[.88] tracking-tighter md:mt-5 md:text-[7.5vw] lg:text-[min(10vw,152px)]">
                 <span class="sr-only">Naufal Rashendria Syairianto</span>
                 <span aria-hidden="true" class="block">{!! $letters('Naufal') !!}</span>
@@ -143,10 +144,10 @@
             </h1>
             <div class="hero-in" style="--d:.45s">
                 <p class="mt-5 text-xl font-semibold tracking-tight md:mt-8 md:text-3xl">Web &amp; Android Developer</p>
-                <p class="mt-2 max-w-md text-base leading-relaxed text-[#ecece4cc] md:max-w-[min(28rem,42vw)] md:text-lg">Membuat aplikasi web dengan Laravel dan aplikasi Android dengan Python.</p>
+                <p class="mt-2 max-w-md text-base leading-relaxed md:max-w-[min(28rem,42vw)] md:text-lg">Membuat aplikasi web dengan Laravel dan aplikasi Android dengan Python.</p>
                 <div class="mt-6 flex flex-wrap gap-3 md:mt-8">
                     <a href="#works" class="micro-label inline-flex min-h-11 items-center rounded-full bg-(--accent) px-6 text-(--bg)! transition-colors duration-300 hover:bg-(--fg) hover:text-(--bg)!">Lihat proyek</a>
-                    @if ($links['GitHub'])<a href="{{ $links['GitHub'] }}" target="_blank" rel="noopener" class="micro-label inline-flex min-h-11 items-center rounded-full border border-[#ecece440] px-6 text-(--fg)! transition-colors duration-300 hover:border-(--accent) hover:text-(--accent)!">GitHub ↗</a>@endif
+                    @if ($links['GitHub'])<a href="{{ $links['GitHub'] }}" target="_blank" rel="noopener" class="micro-label inline-flex min-h-11 items-center rounded-full border border-[#efedf240] px-6 text-(--fg)! transition-colors duration-300 hover:border-(--accent) hover:text-(--accent)!">GitHub ↗</a>@endif
                 </div>
             </div>
         </div>
@@ -155,13 +156,13 @@
             <div id="lanyard">
                 <svg aria-hidden="true" class="lanyard-strap">
                     <defs>
-                        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f1f2ec"/><stop offset=".45" stop-color="#a3a59b"/><stop offset="1" stop-color="#d9dad2"/></linearGradient>
+                        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f2f0fa"/><stop offset=".45" stop-color="#a3a1b3"/><stop offset="1" stop-color="#dad8e6"/></linearGradient>
                         {{-- clamp and ring in one piece; the ring goes over the card's edge into the slot --}}
-                        <symbol id="lanyard-clip" viewBox="0 -20 60 66"><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="#5b5d54" stroke-width="6"/><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="url(#metal)" stroke-width="4"/><rect x="6" y="-16" width="48" height="26" rx="4" fill="url(#metal)"/><path d="M8 -11H52" stroke="#fff" stroke-opacity=".6"/></symbol>
+                        <symbol id="lanyard-clip" viewBox="0 -20 60 66"><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="#5b596b" stroke-width="6"/><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="url(#metal)" stroke-width="4"/><rect x="6" y="-16" width="48" height="26" rx="4" fill="url(#metal)"/><path d="M8 -11H52" stroke="#fff" stroke-opacity=".6"/></symbol>
                     </defs>
-                    <path class="strap-band" d="M-20 0H20V190H-20z" fill="#1c1e19"/>
-                    <path class="strap-edge" d="M-20 0V190" stroke="#ecece433"/>
-                    <path class="strap-edge" d="M20 0V190" stroke="#ecece433"/>
+                    <path class="strap-band" d="M-20 0H20V190H-20z" fill="#18191f"/>
+                    <path class="strap-edge" d="M-20 0V190" stroke="#efedf233"/>
+                    <path class="strap-edge" d="M20 0V190" stroke="#efedf233"/>
                     <g fill="var(--fg)" font-size="19" font-weight="800" text-anchor="middle" dominant-baseline="central">
                         {{-- badge and name, with the end of the previous name above; one element per letter so each can turn with the strap --}}
                         <g data-at="66" transform="matrix(0 1 -1 0 0 66)"><circle r="10.5" fill="none" stroke="var(--fg)" stroke-width="2"/><text font-size="13" font-style="italic">N</text></g>
@@ -180,21 +181,21 @@
                                     <span class="micro-label absolute right-4 top-3">///</span>
                                     <p class="absolute inset-x-0 top-8 text-center text-[60px] font-extrabold uppercase italic leading-none tracking-tighter">Naufal</p>
                                     <p class="lanyard-outline absolute inset-x-0 top-22 text-center text-[25px] font-extrabold uppercase italic leading-none">Rashendria</p>
-                                    <pre class="absolute left-4 top-32 rounded-md border border-[#ecece466] p-2 font-['JetBrains_Mono',monospace] text-[7.5px] leading-normal"><span class="text-(--accent)">const</span> naufal = {
+                                    <pre class="absolute left-4 top-32 rounded-md border border-[#efedf266] p-2 font-['JetBrains_Mono',monospace] text-[7.5px] leading-normal"><span class="text-(--accent-2)">const</span> naufal = {
   role: 'Developer',
   web: 'Laravel',
   app: 'Python',
 };</pre>
                                     <div class="absolute right-4 top-32 grid grid-cols-2 gap-1.5 text-[17px]">
                                         @foreach (['laravel', 'php', 'python', 'tailwindcss'] as $icon)
-                                            <span class="grid size-7.5 place-items-center rounded-md border border-[#ecece466]"><span class="skill-icon" style="--icon:url('/images/skills/{{ $icon }}.svg')"></span></span>
+                                            <span class="grid size-7.5 place-items-center rounded-md border border-[#efedf266]"><span class="skill-icon" style="--icon:url('/images/skills/{{ $icon }}.svg')"></span></span>
                                         @endforeach
                                     </div>
                                     <p class="absolute inset-x-3 top-53 flex justify-between text-[43px] font-extrabold uppercase italic leading-none tracking-tighter text-(--accent)"><span>Web</span><span>Dev</span></p>
                                 </div>
                                 <img src="/images/naufal.webp" alt="Kartu ID Naufal, Web Developer" width="746" height="902" fetchpriority="high" draggable="false" class="absolute bottom-0 left-1/2 h-62.5 w-auto max-w-none -translate-x-1/2 grayscale">
-                                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-[#12130f] to-transparent"></div>
-                                <p aria-hidden="true" class="absolute bottom-4 left-4 rounded-full border border-[#ecece4b3] bg-[#12130f] px-3.5 py-2 text-[13px] font-semibold leading-none">{{ '@'.basename($links['GitHub']) }}</p>
+                                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-[#101116] to-transparent"></div>
+                                <p aria-hidden="true" class="absolute bottom-4 left-4 rounded-full border border-[#efedf2b3] bg-[#101116] px-3.5 py-2 text-[13px] font-semibold leading-none">{{ '@'.basename($links['GitHub']) }}</p>
                             </div>
                         </div>
                         <div class="lanyard-face lanyard-back" inert>
@@ -211,7 +212,7 @@
                         </div>
                     </div>
                     {{-- invisible and as large as the card: for keyboards and screen readers, a click anywhere on the card works too --}}
-                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute inset-x-0 bottom-0 top-5 rounded-[26px]"></button>
+                    <button type="button" aria-label="Balik kartu" aria-pressed="false" class="absolute inset-x-0 bottom-0 top-5 rounded-[26px] focus-visible:-outline-offset-8!"></button>
                 </div>
             </div>
         </div>
@@ -252,22 +253,22 @@
             @foreach ($works as $i => [$name, $tags, $year, $category, $image, $desc, $url, $color])
                 <li data-reveal style="--d:{{ $i % 2 * .12 }}s" class="{{ in_array($i % 4, [0, 3]) ? 'md:col-span-7' : 'md:col-span-5' }}">
                     <a href="{{ $url }}" target="_blank" rel="noopener" data-project data-color="{{ $color }}" class="group block">
-                        <div data-cover class="relative aspect-4/3 overflow-hidden rounded-3xl border border-[#ecece426] transition-colors duration-300 group-hover:border-(--accent) md:aspect-auto md:h-105">
+                        <div data-cover class="relative aspect-4/3 overflow-hidden rounded-3xl border border-[#efedf226] transition-colors duration-300 group-hover:border-(--accent) md:aspect-auto md:h-105">
                             <img src="{{ $image }}" alt="Tampilan {{ $name }}" loading="lazy" class="h-full w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none">
                             <span class="micro-label absolute bottom-4 right-4 rounded-full bg-(--accent) px-4 py-2.5 text-(--bg)!">Lihat detail</span>
                         </div>
                         <div class="mt-5 flex items-baseline justify-between gap-4">
                             <h3 class="text-2xl font-semibold tracking-tight transition-colors group-hover:text-(--accent) md:text-3xl">{{ $name }}</h3>
-                            <span class="shrink-0 font-mono text-xs text-[#ecece4b3]">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</span>
+                            <span class="shrink-0 font-mono text-xs text-[#efedf2b3]">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</span>
                         </div>
-                        <p data-meta class="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#ecece4b3]">{{ $category }} · {{ $year }} · {{ str_replace(' • ', ', ', $tags) }}</p>
-                        <p data-desc class="mt-3 max-w-lg text-sm leading-relaxed text-[#ecece499] md:text-base">{{ $desc }}</p>
+                        <p data-meta class="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#efedf2b3]">{{ $category }} · {{ $year }} · {{ str_replace(' • ', ', ', $tags) }}</p>
+                        <p data-desc class="mt-3 max-w-lg text-sm leading-relaxed text-[#efedf299] md:text-base">{{ $desc }}</p>
                     </a>
                 </li>
             @endforeach
         </ol>
         <div class="mx-auto mt-14 max-w-7xl px-6 md:mt-20 md:px-10">
-            <a href="https://github.com/naufalrashendria" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center border-b border-[#ecece440] text-base transition-colors hover:border-(--accent) hover:text-(--accent)">Repo lainnya di GitHub ↗</a>
+            <a href="https://github.com/naufalrashendria" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center border-b border-[#efedf240] text-base transition-colors hover:border-(--accent) hover:text-(--accent)">Repo lainnya di GitHub ↗</a>
         </div>
     </section>
 
@@ -281,17 +282,17 @@
                 <ol>
                     @foreach ($items as [$place, $name, $period, $tag, $desc])
                         <li data-reveal style="--d:{{ $loop->index * .12 }}s" class="group relative flex gap-5 pb-12 last:pb-0 md:gap-6">
-                            @unless ($loop->last)<span aria-hidden="true" class="absolute bottom-0 left-5.25 top-11 w-0.5 bg-[#ecece426]"></span>@endunless
+                            @unless ($loop->last)<span aria-hidden="true" class="absolute bottom-0 left-5.25 top-11 w-0.5 bg-[#efedf226]"></span>@endunless
                             {{-- the newest item is lit, the others light up on hover --}}
-                            <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-full border font-bold tabular-nums transition-colors duration-300 {{ $loop->first ? 'border-(--accent) bg-(--accent) text-(--bg) shadow-[0_0_24px_#c9ec2259]' : 'border-[#ecece440] text-[#ecece4b3] group-hover:border-(--accent) group-hover:text-(--accent)' }}">{{ $loop->iteration }}</span>
+                            <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-full border font-bold tabular-nums transition-colors duration-300 {{ $loop->first ? 'border-(--accent-2) bg-(--accent-2)/12 text-(--accent-2)' : 'border-[#efedf240] text-[#efedf2b3] group-hover:border-(--accent-2) group-hover:text-(--accent-2)' }}">{{ $loop->iteration }}</span>
                             <div class="min-w-0 flex-1 pt-2 transition-opacity duration-300 {{ $loop->first ? '' : 'opacity-70 group-hover:opacity-100' }}">
                                 <h3 class="text-2xl font-bold leading-tight tracking-tight">{{ $place }}</h3>
                                 <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                                    <p class="text-base font-semibold text-[#ecece4cc] md:text-lg">{{ $name }}</p>
-                                    @if ($period)<p class="shrink-0 rounded-full border border-[#ecece440] px-3 py-1 font-mono text-xs text-[#ecece4cc]">{{ $period }}</p>@endif
+                                    <p class="text-base font-semibold text-[#efedf2cc] md:text-lg">{{ $name }}</p>
+                                    @if ($period)<p class="shrink-0 rounded-full border border-[#efedf240] px-3 py-1 font-mono text-xs text-[#efedf2cc]">{{ $period }}</p>@endif
                                 </div>
-                                <p class="mt-3 inline-block rounded-md border border-[#ecece426] bg-[#ecece40d] px-2.5 py-1 text-sm text-[#ecece4cc]">{{ $tag }}</p>
-                                @if ($desc)<p class="mt-4 text-base leading-relaxed text-[#ecece4cc]">{{ $desc }}</p>@endif
+                                <p class="mt-3 inline-block rounded-md border border-[#efedf226] bg-[#efedf20d] px-2.5 py-1 text-sm text-[#efedf2cc]">{{ $tag }}</p>
+                                @if ($desc)<p class="mt-4 text-base leading-relaxed text-[#efedf2cc]">{{ $desc }}</p>@endif
                             </div>
                         </li>
                     @endforeach
@@ -310,13 +311,13 @@
         {{-- two crossing orbits, placed and turned by app.js (.orbit-ready); without JS the skills are a plain wrapping list --}}
         <div id="orbit" data-reveal class="relative mx-auto max-w-275 px-6 md:px-10">
             <svg aria-hidden="true" class="orbit-lines absolute inset-0 hidden h-full w-full" fill="none" stroke="url(#orbit-fade)" stroke-width="1.5">
-                <defs><linearGradient id="orbit-fade" x2="0" y2="1"><stop stop-color="var(--fg)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".7"/></linearGradient></defs>
+                <defs><linearGradient id="orbit-fade" x2="0" y2="1"><stop stop-color="var(--fg)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent-2)" stop-opacity=".7"/></linearGradient></defs>
                 <ellipse/><ellipse/>
             </svg>
             <div aria-hidden="true" class="orbit-center hidden">
                 <p id="orbit-type" class="micro-label"></p>
                 <p id="orbit-name" class="mt-2 text-[26px] font-extrabold leading-none tracking-tighter md:text-6xl"></p>
-                <p id="orbit-use" class="mx-auto mt-3 max-w-32.5 text-sm leading-snug text-[#ecece4b3] md:max-w-none md:text-base"></p>
+                <p id="orbit-use" class="mx-auto mt-3 max-w-32.5 text-sm leading-snug text-[#efedf2b3] md:max-w-none md:text-base"></p>
             </div>
             <ul class="flex flex-wrap justify-center gap-4">
                 @foreach ($skills as $name => [$icon, $type, $use])
@@ -332,7 +333,7 @@
         </div>
     </section>
 
-    <section id="contact" class="overflow-x-clip border-t border-[#ecece41f]">
+    <section id="contact" class="overflow-x-clip border-t border-[#efedf21f]">
         <div class="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-28">
             <h2 data-reveal="letters" class="mb-10 text-center font-extrabold leading-none tracking-tight md:mb-14" style="font-size:clamp(40px,6vw,80px)">
                 <span class="sr-only">Hubungi Saya</span>
@@ -345,23 +346,23 @@
                         @csrf
                         <div class="mb-3">
                             <h3 class="text-3xl font-bold tracking-tight text-(--accent)">Hubungi</h3>
-                            <p class="mt-3 leading-relaxed text-[#ecece4cc]">Ada yang mau didiskusikan? Langsung kirim pesan aja ya!</p>
+                            <p class="mt-3 leading-relaxed text-[#efedf2cc]">Ada yang mau didiskusikan? Langsung kirim pesan aja ya!</p>
                         </div>
-                        @if (session('contact_sent'))<p role="status" class="contact-notice text-(--accent)">Pesan terkirim. Terima kasih, saya balas lewat email.</p>@endif
-                        @error('form')<p role="alert" class="contact-notice text-[#ff9b8a]">{{ $message }}</p>@enderror
+                        @if (session('contact_sent'))<p role="status" class="contact-notice text-(--accent-2)">Pesan terkirim. Terima kasih, saya balas lewat email.</p>@endif
+                        @error('form')<p role="alert" class="contact-notice text-[#ff7d7d]">{{ $message }}</p>@enderror
                         {{-- field, label, autocomplete, longest value (as in StoreContactMessageRequest) --}}
                         @foreach ([['name', 'Nama', 'name', 100], ['email', 'Email', 'email', 255], ['message', 'Pesan', 'off', 5000]] as [$field, $label, $autocomplete, $max])
                             <div>
                                 <label for="contact-{{ $field }}" class="sr-only">{{ $label }}</label>
                                 <div class="group relative">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon pointer-events-none absolute left-4 top-[18px] size-5 text-[#ecece499] transition-colors group-focus-within:text-(--accent)">{!! $icons[$label] !!}</svg>
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon pointer-events-none absolute left-4 top-[18px] size-5 text-[#efedf299] transition-colors group-focus-within:text-(--accent)">{!! $icons[$label] !!}</svg>
                                     @if ($field === 'message')
                                         <textarea id="contact-message" name="message" rows="5" required maxlength="{{ $max }}" placeholder="Pesan Anda" data-lenis-prevent @error($field) aria-invalid="true" aria-describedby="contact-{{ $field }}-error" @enderror class="contact-field resize-none pl-12">{{ old('message') }}</textarea>
                                     @else
                                         <input id="contact-{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : 'text' }}" value="{{ old($field) }}" required maxlength="{{ $max }}" placeholder="{{ $label }} Anda" autocomplete="{{ $autocomplete }}" @error($field) aria-invalid="true" aria-describedby="contact-{{ $field }}-error" @enderror class="contact-field pl-12">
                                     @endif
                                 </div>
-                                @error($field)<p id="contact-{{ $field }}-error" class="mt-2 text-sm text-[#ff9b8a]">{{ $message }}</p>@enderror
+                                @error($field)<p id="contact-{{ $field }}-error" class="mt-2 text-sm text-[#ff7d7d]">{{ $message }}</p>@enderror
                             </div>
                         @endforeach
                         <button class="contact-button"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-5">{!! $icons['Kirim'] !!}</svg><span>Kirim Pesan</span></button>
@@ -369,18 +370,18 @@
 
                     <div data-reveal class="contact-card flex flex-1 flex-col">
                         <h3 class="text-xl font-bold">Temukan Saya</h3>
-                        <ul class="mt-2 divide-y divide-[#ecece426]">
+                        <ul class="mt-2 divide-y divide-[#efedf226]">
                             @foreach ([...array_filter($links), 'Email' => "mailto:{$email}"] as $label => $url)
                                 <li><a href="{{ $url }}" @if ($label !== 'Email') target="_blank" rel="noopener" @endif class="group flex items-center gap-4 py-3.5">
-                                    <span class="grid size-10 shrink-0 place-items-center rounded-lg text-white" style="background:{{ $brands[$label] ?? '#33362b' }}"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-6">{!! $icons[$label] !!}</svg></span>
+                                    <span class="grid size-10 shrink-0 place-items-center rounded-lg text-white" style="background:{{ $brands[$label] ?? '#32343e' }}"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-6">{!! $icons[$label] !!}</svg></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block text-sm font-bold transition-colors group-hover:text-(--accent)">{{ $label }}</span>
-                                        <span class="block truncate text-xs text-[#ecece4b3]">{{ $label === 'Email' ? $email : '@'.ltrim(basename($url), '@') }}</span>
+                                        <span class="block truncate text-xs text-[#efedf2b3]">{{ $label === 'Email' ? $email : '@'.ltrim(basename($url), '@') }}</span>
                                     </span>
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-4 shrink-0 text-[#ecece499] transition group-hover:translate-x-0.5 group-hover:text-(--accent)">{!! $icons['Buka'] !!}</svg></a></li>
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-4 shrink-0 text-[#efedf299] transition group-hover:translate-x-0.5 group-hover:text-(--accent)">{!! $icons['Buka'] !!}</svg></a></li>
                             @endforeach
                         </ul>
-                        <img src="/images/naufal-tentang.webp" alt="" width="740" height="915" loading="lazy" class="mt-6 h-56 w-full rounded-2xl bg-[#24261e] object-contain object-bottom pt-4 grayscale lg:min-h-56 lg:grow lg:basis-0">
+                        <img src="/images/naufal-tentang.webp" alt="" width="740" height="915" loading="lazy" class="mt-6 h-56 w-full rounded-2xl bg-[#22242c] object-contain object-bottom pt-4 grayscale lg:min-h-56 lg:grow lg:basis-0">
                     </div>
                 </div>
 
@@ -388,53 +389,53 @@
                     <form id="comment-form" method="POST" action="{{ route('comments.store') }}" enctype="multipart/form-data" data-reveal style="--d:.12s" class="contact-card flex scroll-mt-24 flex-col gap-6">
                         @csrf
                         <h3 class="contact-title"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-6">{!! $icons['Komentar'] !!}</svg></span>Tulis Komentar</h3>
-                        @if (session('comment_sent'))<p role="status" class="contact-notice text-(--accent)">Komentar terkirim. Terima kasih!</p>@endif
-                        @error('comment_form')<p role="alert" class="contact-notice text-[#ff9b8a]">{{ $message }}</p>@enderror
+                        @if (session('comment_sent'))<p role="status" class="contact-notice text-(--accent-2)">Komentar terkirim. Terima kasih!</p>@endif
+                        @error('comment_form')<p role="alert" class="contact-notice text-[#ff7d7d]">{{ $message }}</p>@enderror
                         <div>
                             <label for="comment-name" class="mb-2 block text-sm font-bold">Nama</label>
                             <input id="comment-name" name="comment_name" value="{{ old('comment_name') }}" required maxlength="60" placeholder="Masukkan nama kamu" autocomplete="name" @error('comment_name') aria-invalid="true" aria-describedby="comment-name-error" @enderror class="contact-field">
-                            @error('comment_name')<p id="comment-name-error" class="mt-2 text-sm text-[#ff9b8a]">{{ $message }}</p>@enderror
+                            @error('comment_name')<p id="comment-name-error" class="mt-2 text-sm text-[#ff7d7d]">{{ $message }}</p>@enderror
                         </div>
                         <div>
                             <label for="comment-body" class="mb-2 block text-sm font-bold">Komentar</label>
                             <textarea id="comment-body" name="comment" rows="4" required maxlength="500" placeholder="Tulis komentar kamu di sini..." data-lenis-prevent @error('comment') aria-invalid="true" aria-describedby="comment-body-error" @enderror class="contact-field resize-none">{{ old('comment') }}</textarea>
-                            @error('comment')<p id="comment-body-error" class="mt-2 text-sm text-[#ff9b8a]">{{ $message }}</p>@enderror
+                            @error('comment')<p id="comment-body-error" class="mt-2 text-sm text-[#ff7d7d]">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <p class="mb-2 text-sm font-bold">Foto Profil <span class="font-normal text-[#ecece4b3]">(opsional)</span></p>
-                            <label class="flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-[#ecece466] bg-[#ecece40d] px-4 transition-colors focus-within:border-(--accent) hover:border-(--accent)">
+                            <p class="mb-2 text-sm font-bold">Foto Profil <span class="font-normal text-[#efedf2b3]">(opsional)</span></p>
+                            <label class="flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-[#efedf266] bg-[#efedf20d] px-4 transition-colors focus-within:border-(--accent) hover:border-(--accent) has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--fg)">
                                 <input id="comment-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="comment-photo-hint" class="sr-only">
                                 <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-5">{!! $icons['Foto'] !!}</svg>
                                 <img id="comment-photo-preview" alt="" hidden class="size-9 rounded-full object-cover">
                                 <span>Pilih Foto Profil</span>
                             </label>
-                            <p id="comment-photo-hint" role="status" class="mt-2 truncate text-center text-xs text-[#ecece4b3]">Ukuran maksimal: 5MB</p>
-                            @error('photo')<p role="alert" class="mt-2 text-center text-sm text-[#ff9b8a]">{{ $message }}</p>@enderror
+                            <p id="comment-photo-hint" role="status" class="mt-2 truncate text-center text-xs text-[#efedf2b3]">Ukuran maksimal: 5MB</p>
+                            @error('photo')<p role="alert" class="mt-2 text-center text-sm text-[#ff7d7d]">{{ $message }}</p>@enderror
                         </div>
-                        <button class="contact-button"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-5">{!! $icons['Kirim'] !!}</svg><span>Kirim Komentar</span></button>
+                        <button class="contact-button quiet"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-5">{!! $icons['Kirim'] !!}</svg><span>Kirim Komentar</span></button>
                     </form>
 
                     <div data-reveal style="--d:.12s" class="contact-card flex flex-1 flex-col">
-                        <h3 class="contact-title"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-6">{!! $icons['Komentar'] !!}</svg></span><span>Komentar <span class="text-(--accent)">({{ $commentCount }})</span></span></h3>
+                        <h3 class="contact-title"><span><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-6">{!! $icons['Komentar'] !!}</svg></span><span>Komentar <span class="text-(--accent-2)">({{ $commentCount }})</span></span></h3>
                         {{-- as tall as the left column leaves room for, then it scrolls --}}
-                        <ul tabindex="0" aria-label="Daftar komentar" data-lenis-prevent class="comment-list mt-4 max-h-[480px] divide-y divide-[#ecece426] overflow-y-auto pr-2 lg:max-h-none lg:min-h-80 lg:grow lg:basis-0">
+                        <ul tabindex="0" aria-label="Daftar komentar" data-lenis-prevent class="comment-list mt-4 max-h-[480px] divide-y divide-[#efedf226] overflow-y-auto pr-2 lg:max-h-none lg:min-h-80 lg:grow lg:basis-0">
                             @forelse ($comments as $comment)
                                 <li class="flex gap-4 py-4">
                                     @if ($comment->photo)
                                         <img src="{{ $comment->photo }}" alt="" width="40" height="40" class="size-10 shrink-0 rounded-full object-cover">
                                     @else
-                                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#ecece41a] text-[#ecece4b3]"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-5">{!! $icons['Nama'] !!}</svg></span>
+                                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#efedf21a] text-[#efedf2b3]"><svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-5">{!! $icons['Nama'] !!}</svg></span>
                                     @endif
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-baseline justify-between gap-4">
                                             <p class="min-w-0 wrap-anywhere text-sm font-bold">{{ $comment->name }}</p>
-                                            <time datetime="{{ $comment->created_at->toIso8601String() }}" class="shrink-0 text-xs text-[#ecece4b3]">{{ $comment->created_at->isAfter(now()->subMinute()) ? 'Baru saja' : $comment->created_at->locale('id')->diffForHumans() }}</time>
+                                            <time datetime="{{ $comment->created_at->toIso8601String() }}" class="shrink-0 text-xs text-[#efedf2b3]">{{ $comment->created_at->isAfter(now()->subMinute()) ? 'Baru saja' : $comment->created_at->locale('id')->diffForHumans() }}</time>
                                         </div>
-                                        <p class="mt-1 whitespace-pre-line wrap-anywhere text-sm leading-relaxed text-[#ecece4cc]">{{ $comment->body }}</p>
+                                        <p class="mt-1 whitespace-pre-line wrap-anywhere text-sm leading-relaxed text-[#efedf2cc]">{{ $comment->body }}</p>
                                     </div>
                                 </li>
                             @empty
-                                <li class="py-10 text-center text-[#ecece4b3]">Belum ada komentar. Jadi yang pertama!</li>
+                                <li class="py-10 text-center text-[#efedf2b3]">Belum ada komentar. Jadi yang pertama!</li>
                             @endforelse
                         </ul>
                     </div>
@@ -445,7 +446,7 @@
 </main>
 
 <footer class="py-6">
-    <div class="micro-label mx-auto flex max-w-7xl flex-col gap-3 text-(--fg)! opacity-60 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-6 md:px-10">
+    <div class="micro-label mx-auto flex max-w-7xl flex-col gap-3 text-(--fg)! opacity-70 sm:flex-row sm:items-center sm:justify-between sm:gap-4 px-6 md:px-10">
         <span>© {{ date('Y') }} Naufal</span>
         <span>Dibuat dengan Laravel</span>
         <a href="#top" class="inline-flex min-h-11 items-center hover:text-(--accent)!">Kembali ke atas ↑</a>
@@ -464,13 +465,13 @@
         <span class="text-sm font-bold">Lihat</span>
     </div>
 </div>
-<dialog id="project-detail" aria-labelledby="detail-title" data-lenis-prevent class="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-32px))] overflow-y-auto rounded-3xl border border-[#ecece426] bg-[#151611] text-(--fg) backdrop:bg-black/75">
-    <form method="dialog" class="sticky top-0 z-10 h-0 text-right"><button class="micro-label mr-4 mt-4 min-h-11 rounded-full bg-(--bg) px-5 text-(--fg)! transition-colors hover:text-(--accent)!">Tutup ✕</button></form>
+<dialog id="project-detail" aria-labelledby="detail-title" data-lenis-prevent class="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-32px))] overflow-y-auto rounded-3xl border border-[#efedf226] bg-[#14151b] text-(--fg) backdrop:bg-black/75">
+    <form method="dialog" class="sticky top-0 z-10 h-0 text-right"><button class="micro-label mr-4 mt-4 min-h-11 rounded-full bg-(--bg) px-5 text-(--fg)! transition-colors hover:text-(--accent)! focus-visible:-outline-offset-4!">Tutup ✕</button></form>
     <img id="detail-image" alt="" class="max-h-[58dvh] w-full object-contain">
     <div class="p-6 md:p-10">
         <h3 id="detail-title" class="text-3xl font-bold tracking-tight md:text-5xl"></h3>
-        <p id="detail-meta" class="mt-3 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#ecece4b3]"></p>
-        <p id="detail-desc" class="mt-5 max-w-2xl leading-relaxed text-[#ecece4cc] md:text-lg"></p>
+        <p id="detail-meta" class="mt-3 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#efedf2b3]"></p>
+        <p id="detail-desc" class="mt-5 max-w-2xl leading-relaxed text-[#efedf2cc] md:text-lg"></p>
         <a id="detail-link" target="_blank" rel="noopener" class="micro-label mt-7 inline-flex min-h-11 items-center rounded-full bg-(--accent) px-6 text-(--bg)! transition-colors hover:bg-(--fg)"></a>
     </div>
 </dialog>

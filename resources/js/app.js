@@ -3,7 +3,7 @@ import 'lenis/dist/lenis.css';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let motionPaused = false; // the visitor's "Jeda animasi" in the menu
-let pauseRibbon = null;
+let pauseHero = null;
 const coarsePointer = matchMedia('(pointer: coarse)').matches;
 const lerp = (a, b, k) => a + (b - a) * k;
 // heavy one-off setup waits for a quiet main thread (Safari has no requestIdleCallback)
@@ -49,14 +49,14 @@ const photo = document.getElementById('portrait');
 const particleCanvas = document.getElementById('portrait-particles');
 const ptr = { x: -100, y: -100 };
 
-// Originkit Ribbon Glow (React) behind the hero, loaded on demand so React stays out of the main bundle
-const ribbonHost = document.getElementById('hero-ribbon');
+// Originkit Glimmer Vale (React) behind the hero, loaded on demand so React stays out of the main bundle
+const heroHost = document.getElementById('hero-background');
 // reduced motion: not mounted at all (it would redraw every frame even when still); the CSS glow stays instead
-if (ribbonHost && !reduce) {
+if (heroHost && !reduce) {
     // after first paint and once the main thread is idle: React's parse and the shader compile are the heaviest
-    // tasks of the load; the CSS glow covers the gap and the canvas fades in over it
-    whenIdle(() => import('./ribbon-background.jsx')
-        .then(({ mountRibbonGlow }) => { pauseRibbon = mountRibbonGlow(ribbonHost, motionPaused); })
+    // tasks of the load; the CSS glow covers the gap and the scene fades in over it
+    whenIdle(() => import('./hero-background.jsx')
+        .then(({ mountHeroBackground }) => { pauseHero = mountHeroBackground(heroHost, motionPaused); })
         .catch(() => {}), 1500); // chunk failed to load: the CSS glow stays
 }
 
@@ -143,9 +143,9 @@ const initParticles = () => {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
 
-    const duotoneShadow = [38, 42, 30];
-    const duotoneLight = [236, 236, 228]; // --fg
-    const duotoneLime = [201, 236, 34]; // --accent
+    const duotoneShadow = [34, 34, 42];
+    const duotoneLight = [239, 237, 242]; // --fg
+    const duotoneAccent = [255, 165, 122]; // --accent
     const introDuration = 1400;
     const introStagger = 700;
     gl.uniform1f(uniform.uIntroDuration, introDuration);
@@ -212,11 +212,11 @@ const initParticles = () => {
                 const angle = Math.atan2(py - height / 2, px - width / 2) + (Math.random() - .5) * 1.4;
                 const reach = (30 + Math.random() * 110) * reachScale;
                 geometryData.push(px, py, Math.cos(angle) * reach, Math.sin(angle) * reach - Math.random() * 60 * reachScale, Math.random() * introStagger);
-                // duotone in the site palette: shadows -> dark olive, lights -> off-white, a touch of lime in the mid-tones
+                // duotone in the site palette: shadows -> dark grey, lights -> off-white, a touch of the accent in the mid-tones
                 const luma = Math.min(1, Math.max(0, ((pixels[index] * .299 + pixels[index + 1] * .587 + pixels[index + 2] * .114) / 255 - .08) / .8));
                 const light = luma * luma * (3 - 2 * luma); // S-curve keeps the face readable
-                const lime = light * (1 - light) * .5;
-                for (let c = 0; c < 3; c++) colorData.push(Math.round(lerp(lerp(duotoneShadow[c], duotoneLight[c], light), duotoneLime[c], lime)));
+                const accent = light * (1 - light) * .5;
+                for (let c = 0; c < 3; c++) colorData.push(Math.round(lerp(lerp(duotoneShadow[c], duotoneLight[c], light), duotoneAccent[c], accent)));
                 colorData.push(pixels[index + 3]);
             }
         }
@@ -311,7 +311,7 @@ const frame = (time) => {
 ['scroll', 'wheel', 'touchmove', 'keydown'].forEach((event) => addEventListener(event, wake, { passive: true }));
 wake();
 
-// Cursor: Originkit Glyph Burst (React), loaded on demand like the ribbon. The system cursor is hidden (.js-cursor) only
+// Cursor: Originkit Glyph Burst (React), loaded on demand like the hero background. The system cursor is hidden (.js-cursor) only
 // while this one follows the mouse, so it stays when the chunk fails to load
 if (!reduce && !coarsePointer) {
     whenIdle(() => import('./glyph-cursor.jsx').then(({ mountGlyphCursor }) => {
@@ -504,7 +504,7 @@ const drawStrap = () => {
     const left = edge(-20), right = edge(20);
     strapPieces.forEach((piece, i) => {
         piece.setAttribute('d', `M${left[i]}L${left[i + 1]}L${right[i + 1]}L${right[i]}Z`);
-        const color = `hsl(75 8% ${(5 + 6 * Math.abs(spots[i].face)).toFixed(1)}%)`;
+        const color = `hsl(235 8% ${(5 + 6 * Math.abs(spots[i].face)).toFixed(1)}%)`;
         piece.setAttribute('fill', color);
         piece.setAttribute('stroke', color); // closes the hairline gaps between pieces
     });
@@ -622,7 +622,7 @@ const drawOrbit = () => {
         const angle = (orbitAngle + orbitOffset(i)) * Math.PI / 180, lean = i < PER_ORBIT ? tilt : -tilt;
         const x = rx * Math.cos(angle) * orbitSpread, y = ry * Math.sin(angle) * orbitSpread, depth = Math.sin(angle); // 1 front, -1 back
         item.style.transform = `translate(${x * Math.cos(lean) - y * Math.sin(lean)}px, ${x * Math.sin(lean) + y * Math.cos(lean)}px) scale(${.92 + .13 * depth})`;
-        item.style.opacity = .75 + .25 * depth;
+        item.style.opacity = .8 + .2 * depth;
         item.style.zIndex = Math.round(20 + 9 * depth);
         if (depth > nearest) { nearest = depth; front = item; }
     });
@@ -704,7 +704,7 @@ if (reduce) motionToggle.remove(); // nothing moves by itself there
 motionToggle.addEventListener('click', () => {
     motionPaused = !motionPaused;
     motionToggle.textContent = motionPaused ? 'Lanjutkan animasi' : 'Jeda animasi';
-    pauseRibbon?.(motionPaused);
+    pauseHero?.(motionPaused);
     menuToggle.focus({ preventScroll: true }); // the menu closes and takes the focused button with it
     wake();
 });

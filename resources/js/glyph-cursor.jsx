@@ -12,10 +12,10 @@ export function mountGlyphCursor(host) {
     // flushSync: the component is listening before the first event is passed on
     flushSync(() => createRoot(host).render(
         <GlyphBurst
-            color="#c9ec22"
+            color="#ffa57a"
             burstCount={12}
             burstReach={12}
-            advanced={{ pink: '#c9ec22', cyan: '#1fa7b8', white: '#ecece4', accentShare: 0 }} // site colours; 0: no violet or green
+            advanced={{ pink: '#ffa57a', cyan: '#b6a8ff', white: '#efedf2', accentShare: 0 }} // site colours; 0: no violet or green
             style={{ minWidth: 0, minHeight: 0, height: '100%', background: 'transparent' }}
         />,
     ));

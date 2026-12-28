@@ -2,22 +2,22 @@
 
 
 
-:root { --bg: #0e0f0c; --fg: #ecece4; --accent: #c9ec22; color-scheme: dark; }
+:root { --bg: #0c0d11; --fg: #efedf2; --accent: #ffa57a; --accent-2: #b6a8ff; color-scheme: dark; }
 body { background: var(--bg); color: var(--fg); font-family: 'Bricolage Grotesque', system-ui, sans-serif; overflow-x: hidden; }
 .portrait-particles { position: absolute; pointer-events: none; } /* size and offset set in app.js */
 /* Photo stays in the DOM for alt text and sampling; particles replace it visually once drawn */
 #portrait.has-particles .portrait-image { opacity: 0; }
 ::selection { background: var(--accent); color: var(--bg); }
-.project-showcase { background: #151611; color: var(--fg); }
+.project-showcase { background: #171a2b; color: var(--fg); }
 .micro-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-.micro-label { color: var(--accent); }
+.micro-label { color: var(--accent-2); }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; }
 /* sections take focus after an anchor jump (keyboard continues from there) but need no ring */
 section[tabindex="-1"]:focus { outline: none; }
 /* keeps section labels clear of the fixed nav, for native hash jumps and Lenis glides alike */
 section[id] { scroll-margin-top: 72px; }
 #education, #experience { scroll-margin-top: 120px; } /* no padding of their own above the title */
-#hero-ribbon canvas { animation: fadeIn 1.2s ease-out both; } /* mounts after load, over the CSS glow */
+#hero-background > div { animation: fadeIn 1.2s ease-out both; } /* mounts after load, over the CSS glow */
 @keyframes fadeIn { from { opacity: 0; } }
 
 /* hidden only once app.js runs (.js-reveal), so a failed script never leaves sections invisible */
@@ -37,7 +37,7 @@ section[id] { scroll-margin-top: 72px; }
 .intro { --lift: .65s; }
 #intro { display: none; }
 @property --hole { syntax: '<percentage>'; inherits: false; initial-value: -1%; } /* registered, so it can animate */
-.intro #intro { position: fixed; inset: 0; z-index: 9996; display: grid; place-content: center; overflow: hidden; background: #151611; mask: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + .3%)); animation: introOpen .45s cubic-bezier(.3,.5,.3,1) var(--lift) both; }
+.intro #intro { position: fixed; inset: 0; z-index: 9996; display: grid; place-content: center; overflow: hidden; background: #14151b; mask: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + .3%)); animation: introOpen .45s cubic-bezier(.3,.5,.3,1) var(--lift) both; }
 .intro-dot { width: 142vmax; height: 142vmax; border-radius: 9999px; background: var(--accent); animation: introDot var(--lift) both; } /* 142: reaches the corners of a square screen */
 @keyframes introOpen { to { --hole: 100%; visibility: hidden; } }
 @keyframes introDot {
@@ -57,15 +57,15 @@ section[id] { scroll-margin-top: 72px; }
 
 
 
-/* Glyph Burst cursor (glyph-cursor.jsx); difference keeps the lime arrow visible on lime buttons */
-#cursor { position: fixed; inset: 0; z-index: 9999; pointer-events: none; mix-blend-mode: difference; }
+/* Glyph Burst cursor (glyph-cursor.jsx) */
+#cursor { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
 /* .js-cursor is there only while it follows the mouse, so a failed script never hides the system cursor */
 .js-cursor body, .js-cursor body * { cursor: none; }
 html:not(.js-cursor) #cursor { visibility: hidden; }
 
 /* "My Skills": discs on two crossing orbits, moved by app.js; the one in front is lit and named in the middle */
 .skill-icon { width: 1em; height: 1em; flex-shrink: 0; background: currentColor; mask: var(--icon) center / contain no-repeat; }
-.orbit-disc { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 9999px; border: 1px solid #ecece440; background: #1b1d17; font-size: 23px; transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s; }
+.orbit-disc { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 9999px; border: 1px solid #efedf240; background: #191a21; font-size: 23px; transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s; }
 @media (width >= 48rem) { .orbit-disc { width: 88px; height: 88px; font-size: 38px; } }
 .orbit-item button:hover .orbit-disc { border-color: var(--accent); }
 .orbit-ready { height: 410px; cursor: grab; user-select: none; touch-action: pan-y; } /* pan-y: a vertical swipe still scrolls the page */
@@ -76,23 +76,25 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 .orbit-ready .orbit-item button { transform: translate(-50%, -50%); }
 .orbit-ready .orbit-label { position: absolute; top: calc(100% + 8px); white-space: nowrap; }
 @media (width < 64rem) { .orbit-ready .orbit-label { top: calc(100% + 2px); font-size: 11px; line-height: 1.2; } }
-.orbit-item.active .orbit-disc { border-color: var(--accent); background: var(--accent); color: var(--bg); box-shadow: 0 0 40px #c9ec2259; }
+.orbit-item.active .orbit-disc { border-color: var(--accent); background: var(--accent); color: var(--bg); box-shadow: 0 0 40px #ffa57a59; }
 
 /* "Hubungi Saya" */
-.contact-card { border: 1px solid #ecece426; border-radius: 24px; background: #151611; padding: 32px 24px; }
+.contact-card { border: 1px solid #efedf226; border-radius: 24px; background: #14151b; padding: 32px 24px; }
 @media (width >= 40rem) { .contact-card { padding: 40px; } }
-.contact-title { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #ecece426; padding-bottom: 24px; font-size: 20px; font-weight: 700; }
-.contact-title > span:first-child { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #c9ec221f; color: var(--accent); }
+.contact-title { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #efedf226; padding-bottom: 24px; font-size: 20px; font-weight: 700; }
+.contact-title > span:first-child { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #b6a8ff1f; color: var(--accent-2); }
 .contact-notice { border: 1px solid; border-radius: 12px; padding: 12px 16px; }
 .contact-button { display: flex; min-height: 56px; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 700; transition: background-color .3s; }
 .contact-button:hover { background: var(--fg); }
-.contact-button:disabled { opacity: .6; }
-.comment-list { scrollbar-width: thin; scrollbar-color: #c9ec2273 transparent; }
+.contact-button.quiet { border: 1px solid #efedf2a6; } /* the comment form: the message form is the one that matters more */
+.contact-button.quiet:not(:hover) { background: none; color: var(--fg); }
+.contact-button:disabled { opacity: .65; }
+.comment-list { scrollbar-width: thin; scrollbar-color: #b6a8ff8c transparent; }
 .line-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@layer components { .contact-field { display: block; width: 100%; border: 1px solid transparent; border-radius: 12px; background: #24261e; padding: 16px; transition: border-color .2s; } } /* a layer, so pl-12 can make room for an icon */
-.contact-field::placeholder { color: #ecece4a6; }
+@layer components { .contact-field { display: block; width: 100%; border: 1px solid #efedf266; border-radius: 12px; background: #22242c; padding: 16px; transition: border-color .2s; } } /* a layer, so pl-12 can make room for an icon */
+.contact-field::placeholder { color: #efedf2a6; }
 .contact-field:focus { border-color: var(--accent); }
-.contact-field[aria-invalid] { border-color: #ff9b8a; }
+.contact-field[aria-invalid] { border-color: #ff7d7d; }
 
 /* Hero ID card on a strap; sizes match STRAP and CARD in app.js. Scaled as a whole to fit the screen height */
 #lanyard { position: absolute; left: calc(50% - 150px); top: -55px; width: 300px; height: 634px; transform: scale(.7); transform-origin: top; }
@@ -108,11 +110,11 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 .lanyard-card { position: absolute; left: 0; top: 190px; width: 300px; height: 444px; transform-origin: top; pointer-events: auto; cursor: grab; user-select: none; touch-action: pan-y; perspective: 1000px; } /* pan-y: it covers most of a phone's first screen, so a vertical swipe must still scroll */
 .lanyard-flip { transform-style: preserve-3d; } /* turned by app.js, together with the strap */
 .lanyard-clip { position: absolute; left: 50%; top: -41px; z-index: 2; width: 60px; height: 66px; margin-left: -30px; overflow: visible; }
-.lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #ecece440; padding: 10px; background: #2b2e24; backface-visibility: hidden; } /* the plastic holder */
-.lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #ecece459; background: radial-gradient(circle at 50% 60%, #3a3e30, #12130f 70%); color: var(--fg); }
-.lanyard-face::before { content: ''; position: absolute; left: 50%; top: 14px; z-index: 1; width: 60px; height: 13px; margin-left: -30px; border-radius: 9999px; background: #000; box-shadow: 0 0 0 1px #ecece440; } /* slot for the ring */
+.lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #efedf240; padding: 10px; background: #25262f; backface-visibility: hidden; } /* the plastic holder */
+.lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #efedf259; background: radial-gradient(circle at 50% 60%, #2f313c, #101116 70%); color: var(--fg); }
+.lanyard-face::before { content: ''; position: absolute; left: 50%; top: 14px; z-index: 1; width: 60px; height: 13px; margin-left: -30px; border-radius: 9999px; background: #000; box-shadow: 0 0 0 1px #efedf240; } /* slot for the ring */
 .lanyard-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, transparent 41%, #ffffff1f 47%, #ffffff0a 53%, transparent 53.5%) calc(50% + var(--tilt, 0) * 90%) 0 / 200% 100%, rgb(0 0 0 / calc(max(var(--tilt, 0), -1 * var(--tilt, 0)) * .5)); } /* shine on the plastic: slides as the card turns, which also gets darker */
-.lanyard-outline { color: #1b1d17; -webkit-text-stroke: 2px var(--fg); paint-order: stroke fill; letter-spacing: .04em; }
+.lanyard-outline { color: #191a21; -webkit-text-stroke: 2px var(--fg); paint-order: stroke fill; letter-spacing: .04em; }
 .lanyard-back { transform: rotateY(180deg); }
 
 /* Menu: the panel grows out of the toggle button (clip-path starts as the button's outline), links tip up one by one */
@@ -127,7 +129,7 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 @media (hover: hover) { #menu-toggle:hover .menu-slider > span::before { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #menu-panel, .menu-link, #menu.open .menu-link, .menu-slider, .menu-slider > span::before { transition: none; } }
 
-/* Solid strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the ribbon uncut there */
+/* Solid strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the background uncut there */
 .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, var(--bg) 68%, transparent); }
 @supports (animation-timeline: scroll()) {
     .site-header::before { animation: fadeIn linear both; animation-timeline: scroll(); animation-range: 40svh 85svh; }
@@ -137,7 +139,7 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 #project-preview { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
 .preview-panel, .preview-ring { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(0); transition: transform .4s cubic-bezier(.32,0,.67,0); }
 .previewing :is(.preview-panel, .preview-ring) { transform: translate(-50%, -50%); transition: transform .45s cubic-bezier(.16,1,.3,1); }
-.preview-panel { width: 380px; height: 320px; overflow: hidden; border-radius: 24px; }
+.preview-panel { width: 380px; height: 320px; overflow: hidden; border: 1px solid #efedf240; border-radius: 24px; }
 .preview-strip { height: 100%; transform: translateY(calc(var(--index, 0) * -100%)); transition: transform .5s cubic-bezier(.76,0,.24,1); }
 .preview-ring { display: grid; width: 80px; height: 80px; place-items: center; border-radius: 9999px; background: var(--accent); color: var(--bg); }
 .previewing #cursor { visibility: hidden; } /* the ring is the cursor; the arrow would cover its text */
