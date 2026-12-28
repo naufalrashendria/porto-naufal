@@ -33,6 +33,10 @@ php artisan serve
 
 Buka http://localhost:8000. `composer setup` memasang dependensi, membuat `.env` dan database SQLite, lalu mem-build aset.
 
+Pesan dari form kontak dikirim lewat email. Bawaannya (`MAIL_MAILER=log`) pesan hanya ditulis ke `storage/logs/laravel.log`; isi pengaturan `MAIL_*` di `.env` dengan akun SMTP supaya benar-benar terkirim.
+
+Komentar pengunjung langsung tampil dan disimpan di database. Hapus yang tidak pantas dengan `php artisan comment:delete`.
+
 Isi halaman (data diri, proyek, pengalaman, skill) ada di bagian atas `resources/views/welcome.blade.php`.
 
 ## Kontak

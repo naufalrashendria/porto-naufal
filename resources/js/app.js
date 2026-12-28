@@ -11,6 +11,21 @@ const whenIdle = (callback, timeout) => (window.requestIdleCallback
     ? requestIdleCallback(callback, { timeout })
     : setTimeout(callback, 300));
 
+// Opening curtain (app.css): a click, scroll or key opens it at once; the ID card waits for that
+const intro = document.getElementById('intro');
+const curtain = intro.getAnimations()[0]; // none without a curtain
+const liftAt = curtain?.effect.getTiming().delay ?? 0;
+const curtainLifts = new Promise((resolve) => {
+    if (!curtain || curtain.currentTime >= liftAt) return resolve();
+    intro.addEventListener('animationstart', (event) => { if (event.target === intro) resolve(); }); // the dot's own event bubbles up
+    const skip = () => {
+        if (curtain.currentTime >= liftAt) return;
+        [intro, ...document.querySelectorAll('.hero-in')].flatMap((el) => el.getAnimations({ subtree: el === intro }))
+            .forEach((animation) => { animation.currentTime = liftAt; });
+    };
+    ['pointerdown', 'wheel', 'keydown'].forEach((event) => addEventListener(event, skip, { once: true, passive: true }));
+});
+
 // Inertial page scroll; anchors glide instead of jumping
 const lenis = reduce ? null : new Lenis({ lerp: .09 });
 // both paths honour the sections' CSS scroll-margin-top, so the fixed nav never covers a section label
@@ -342,6 +357,15 @@ const hidePreview = () => {
     previewing = false;
     document.documentElement.classList.remove('previewing');
 };
+// The cover grows into the dialog's image and shrinks back on close (view transition, styled in app.css).
+// #detail-image always carries the shared name; the cover only while the dialog is closed at one end of the transition.
+let detailCover = null;
+const morph = (update) => {
+    if (reduce || motionPaused || !document.startViewTransition) return update();
+    const transition = document.startViewTransition(update);
+    transition.ready.catch(() => {}); // rejects when a quick second close skips this one
+    return transition.finished;
+};
 const openDetail = (card) => {
     hidePreview();
     if (detail.open) return;
@@ -357,11 +381,27 @@ const openDetail = (card) => {
     link.href = card.href;
     link.textContent = card.host === location.host ? 'Buka gambar penuh ↗' : 'Buka GitHub ↗';
     lenis?.stop();
-    detail.showModal();
-    detail.scrollTop = 0;
+    const cover = detailCover = card.querySelector('[data-cover]');
+    cover.style.viewTransitionName = 'project-image';
+    morph(() => {
+        cover.style.viewTransitionName = '';
+        detail.showModal();
+        detail.scrollTop = 0;
+    });
 };
+const closeDetail = async (event) => {
+    event.preventDefault();
+    const cover = detailCover;
+    await morph(() => {
+        detail.close();
+        cover.style.viewTransitionName = 'project-image';
+    });
+    cover.style.viewTransitionName = '';
+};
+detail.addEventListener('submit', closeDetail); // "Tutup"
+detail.addEventListener('cancel', closeDetail); // Escape, or Back on Android
 detail.addEventListener('close', () => lenis?.start());
-detail.addEventListener('click', (event) => { if (event.target === detail) detail.close(); }); // the backdrop
+detail.addEventListener('click', (event) => { if (event.target === detail) closeDetail(event); }); // the backdrop
 document.querySelectorAll('[data-project]').forEach((card, index) => {
     card.addEventListener('click', (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey) return; // still a normal link for a new tab
@@ -552,11 +592,12 @@ lanyardCard.addEventListener('click', (event) => {
 });
 if (!reduce) {
     // falls in from the right the first time it comes into view
-    new IntersectionObserver(([entry], observer) => {
+    new IntersectionObserver(async ([entry], observer) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
+        await curtainLifts;
         chain.forEach((p) => { p.px = p.x = p.y * Math.sin(1.2); p.py = p.y *= Math.cos(1.2); });
-        lanyard.parentElement.getAnimations().forEach((fade) => { fade.currentTime = 0; }); // a late script must not make a visible card jump
+        lanyard.parentElement.getAnimations().forEach((fade) => { fade.currentTime = liftAt; }); // a late script must not make a visible card jump
         wakeLanyard();
     }, { threshold: .4 }).observe(lanyard);
     // now and then it turns over by itself and straight back, unless someone is using it
@@ -702,4 +743,44 @@ addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.classList.contains('open')) return;
     setMenu(false);
     menuToggle.focus();
+});
+
+// Message and comment form: sending takes a moment, so say so and block a second click. Back restores the page as it was left: undo it there
+document.querySelectorAll('#contact form').forEach((form) => {
+    const button = form.querySelector('button'), label = button.querySelector('span'), idle = label.textContent;
+    const setSending = (sending) => {
+        button.disabled = sending;
+        label.textContent = sending ? 'Mengirim…' : idle;
+    };
+    form.addEventListener('submit', () => setSending(true));
+    addEventListener('pageshow', (event) => { if (event.persisted) setSending(false); });
+});
+
+// Comment photo: cropped to a 96px square here, so a large phone photo uploads at once and its location data stays behind
+const photoInput = document.getElementById('comment-photo');
+const photoPreview = document.getElementById('comment-photo-preview');
+const photoHint = document.getElementById('comment-photo-hint');
+const photoHintText = photoHint.textContent;
+photoInput.addEventListener('change', async () => {
+    const [file] = photoInput.files;
+    photoPreview.hidden = true;
+    photoHint.textContent = photoHintText;
+    if (!file) return;
+    try {
+        if (file.size > 5 * 1024 * 1024) throw new Error('too large');
+        const bitmap = await createImageBitmap(file);
+        const side = Math.min(bitmap.width, bitmap.height);
+        const canvas = Object.assign(document.createElement('canvas'), { width: 96, height: 96 });
+        canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 96, 96);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', .85)); // Safari makes a PNG of it
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([blob], 'foto', { type: blob.type }));
+        photoInput.files = transfer.files;
+        photoPreview.src = canvas.toDataURL();
+        photoPreview.hidden = false;
+        photoHint.textContent = file.name;
+    } catch {
+        photoInput.value = '';
+        photoHint.textContent = 'Foto tidak bisa dipakai. Coba JPG, PNG, atau WebP di bawah 5MB.';
+    }
 });

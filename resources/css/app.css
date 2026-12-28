@@ -28,9 +28,22 @@ section[id] { scroll-margin-top: 72px; }
 .letters { display: inline-block; white-space: nowrap; clip-path: inset(-.1em -.1em -.2em); } /* room for descenders */
 .letter { display: inline-block; transition: transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i) * .03s); }
 .js-reveal [data-reveal="letters"]:not(.in) .letter { transform: translateY(135%); }
-.hero-in { animation: heroIn 1.4s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0s); }
+.hero-in { animation: heroIn 1.4s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--d, 0s) + var(--lift, 0s)); }
 @keyframes heroIn { from { opacity: 0; transform: translateY(60px); } }
 @media (prefers-reduced-motion: reduce) { .hero-in { animation: none; } } /* app.js skips .js-reveal there */
+/* Opening curtain (.intro is set in the page's head): the logo's dot grows over the screen, then a hole opens from its middle.
+   CSS alone opens it, so a failed script never leaves it closed; the hero waits for --lift, the moment the hole opens,
+   and app.js lets a click, scroll or key skip to it */
+.intro { --lift: .65s; }
+#intro { display: none; }
+@property --hole { syntax: '<percentage>'; inherits: false; initial-value: -1%; } /* registered, so it can animate */
+.intro #intro { position: fixed; inset: 0; z-index: 9996; display: grid; place-content: center; overflow: hidden; background: #151611; mask: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + .3%)); animation: introOpen .45s cubic-bezier(.3,.5,.3,1) var(--lift) both; }
+.intro-dot { width: 142vmax; height: 142vmax; border-radius: 9999px; background: var(--accent); animation: introDot var(--lift) both; } /* 142: reaches the corners of a square screen */
+@keyframes introOpen { to { --hole: 100%; visibility: hidden; } }
+@keyframes introDot {
+    from { transform: scale(0); animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+    35%, 45% { transform: scale(.016); animation-timing-function: cubic-bezier(.6,0,.8,.5); }
+}
 /* scroll-linked, no JS; browsers without scroll timelines show the full text and a still title */
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
@@ -68,6 +81,22 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 .orbit-ready .orbit-label { position: absolute; top: calc(100% + 8px); white-space: nowrap; }
 @media (width < 64rem) { .orbit-ready .orbit-label { top: calc(100% + 2px); font-size: 11px; line-height: 1.2; } }
 .orbit-item.active .orbit-disc { border-color: var(--accent); background: var(--accent); color: var(--bg); box-shadow: 0 0 40px #c9ec2259; }
+
+/* "Hubungi Saya" */
+.contact-card { border: 1px solid #ecece426; border-radius: 24px; background: #151611; padding: 32px 24px; }
+@media (width >= 40rem) { .contact-card { padding: 40px; } }
+.contact-title { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #ecece426; padding-bottom: 24px; font-size: 20px; font-weight: 700; }
+.contact-title > span:first-child { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #c9ec221f; color: var(--accent); }
+.contact-notice { border: 1px solid; border-radius: 12px; padding: 12px 16px; }
+.contact-button { display: flex; min-height: 56px; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 700; transition: background-color .3s; }
+.contact-button:hover { background: var(--fg); }
+.contact-button:disabled { opacity: .6; }
+.comment-list { scrollbar-width: thin; scrollbar-color: #c9ec2273 transparent; }
+.line-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@layer components { .contact-field { display: block; width: 100%; border: 1px solid transparent; border-radius: 12px; background: #24261e; padding: 16px; transition: border-color .2s; } } /* a layer, so pl-12 can make room for an icon */
+.contact-field::placeholder { color: #ecece4a6; }
+.contact-field:focus { border-color: var(--accent); }
+.contact-field[aria-invalid] { border-color: #ff9b8a; }
 
 /* Hero ID card on a strap; sizes match STRAP and CARD in app.js. Scaled as a whole to fit the screen height */
 #lanyard { position: absolute; left: calc(50% - 150px); top: -55px; width: 300px; height: 634px; transform: scale(.7); transform-origin: top; }
@@ -119,5 +148,17 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 /* the dialog sits in the top layer, above the custom cursor, so it gets the system cursor back */
 .js-cursor dialog, .js-cursor dialog * { cursor: auto; }
 .js-cursor dialog :is(a, button) { cursor: pointer; }
-html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
-@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: heroIn .5s cubic-bezier(.16,1,.3,1); } }
+html { scrollbar-gutter: stable; } /* always on: switched on with the dialog, the page jumps sideways during the transition */
+html:has(dialog[open]) { overflow: hidden; }
+/* the cover grows into the dialog's image (morph in app.js); browsers without view transitions slide the dialog in */
+#detail-image { view-transition-name: project-image; }
+#project-detail form button { view-transition-name: detail-close; } /* its own layer, or the growing image covers it */
+#project-preview { view-transition-name: project-preview; } /* same: it keeps shrinking on top of the image */
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+::view-transition-image-pair(project-image) { overflow: clip; border-radius: 24px; }
+::view-transition-old(project-image), ::view-transition-new(project-image) { height: 100%; object-fit: cover; object-position: left; animation-duration: .18s; } /* a short fade: the two crops differ */
+::view-transition-old(project-preview) { display: none; }
+::view-transition-new(project-preview) { animation: none; }
+@supports not (view-transition-name: none) {
+    @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: heroIn .5s cubic-bezier(.16,1,.3,1); } }
+}
