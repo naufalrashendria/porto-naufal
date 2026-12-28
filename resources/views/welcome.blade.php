@@ -26,6 +26,7 @@
             }
         } catch {}
     </script>
+    @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -169,7 +170,7 @@
                         @endforeach
                     </g>
                 </svg>
-                <div class="lanyard-card" data-hover>
+                <div class="lanyard-card">
                     <div class="lanyard-flip absolute inset-x-0 bottom-0 top-5">
                         <div class="lanyard-face">
                             <svg aria-hidden="true" class="lanyard-clip"><use href="#lanyard-clip"/></svg>
@@ -379,7 +380,7 @@
                                     <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-4 shrink-0 text-[#ecece499] transition group-hover:translate-x-0.5 group-hover:text-(--accent)">{!! $icons['Buka'] !!}</svg></a></li>
                             @endforeach
                         </ul>
-                        <img src="/images/naufal-tentang.webp" alt="" width="740" height="915" loading="lazy" class="mt-6 h-56 w-full rounded-2xl bg-[#24261e] object-cover object-top lg:min-h-56 lg:grow lg:basis-0">
+                        <img src="/images/naufal-tentang.webp" alt="" width="740" height="915" loading="lazy" class="mt-6 h-56 w-full rounded-2xl bg-[#24261e] object-contain object-bottom pt-4 grayscale lg:min-h-56 lg:grow lg:basis-0">
                     </div>
                 </div>
 
@@ -473,7 +474,6 @@
         <a id="detail-link" target="_blank" rel="noopener" class="micro-label mt-7 inline-flex min-h-11 items-center rounded-full bg-(--accent) px-6 text-(--bg)! transition-colors hover:bg-(--fg)"></a>
     </div>
 </dialog>
-<div id="cursor-halo" aria-hidden="true"></div>
-<div id="cursor-dot" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
 </body>
 </html>

@@ -57,15 +57,11 @@ section[id] { scroll-margin-top: 72px; }
 
 
 
-#cursor-dot, #cursor-halo, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; border-radius: 9999px; mix-blend-mode: difference; will-change: transform; }
-#cursor-dot { width: 6px; height: 6px; background: var(--accent); z-index: 9999; }
-#cursor-halo { width: 44px; height: 44px; border: 1px solid var(--accent); background: #c9ec221f; z-index: 9998; opacity: 0; }
-.cursor-ring { border: 1px solid var(--accent); z-index: 9997; width: 10px; height: 10px; margin: -5px 0 0 -5px; animation: ring .9s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s); }
-@keyframes ring { from { transform: scale(.2); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
-/* Custom cursor only when JS enabled it (.js-cursor), so a failed script never hides the system cursor */
-@media (pointer: fine) { .js-cursor body, .js-cursor a, .js-cursor button, .js-cursor [data-hover], .js-cursor .orbit-ready { cursor: none; } }
-html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: none; }
-@media (pointer: coarse) { #cursor-dot, #cursor-halo, .cursor-ring { display: none; } }
+/* Glyph Burst cursor (glyph-cursor.jsx); difference keeps the lime arrow visible on lime buttons */
+#cursor { position: fixed; inset: 0; z-index: 9999; pointer-events: none; mix-blend-mode: difference; }
+/* .js-cursor is there only while it follows the mouse, so a failed script never hides the system cursor */
+.js-cursor body, .js-cursor body * { cursor: none; }
+html:not(.js-cursor) #cursor { visibility: hidden; }
 
 /* "My Skills": discs on two crossing orbits, moved by app.js; the one in front is lit and named in the middle */
 .skill-icon { width: 1em; height: 1em; flex-shrink: 0; background: currentColor; mask: var(--icon) center / contain no-repeat; }
@@ -144,9 +140,10 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 .preview-panel { width: 380px; height: 320px; overflow: hidden; border-radius: 24px; }
 .preview-strip { height: 100%; transform: translateY(calc(var(--index, 0) * -100%)); transition: transform .5s cubic-bezier(.76,0,.24,1); }
 .preview-ring { display: grid; width: 80px; height: 80px; place-items: center; border-radius: 9999px; background: var(--accent); color: var(--bg); }
-.previewing :is(#cursor-dot, #cursor-halo) { visibility: hidden; } /* the ring is the cursor; the dot would cover its text */
+.previewing #cursor { visibility: hidden; } /* the ring is the cursor; the arrow would cover its text */
 /* the dialog sits in the top layer, above the custom cursor, so it gets the system cursor back */
 .js-cursor dialog, .js-cursor dialog * { cursor: auto; }
+html:has(dialog[open]) #cursor { visibility: hidden; }
 .js-cursor dialog :is(a, button) { cursor: pointer; }
 html { scrollbar-gutter: stable; } /* always on: switched on with the dialog, the page jumps sideways during the transition */
 html:has(dialog[open]) { overflow: hidden; }

@@ -302,48 +302,28 @@ const wake = () => { if (!running) { running = true; requestAnimationFrame(frame
 const frame = (time) => {
     lenis?.raf(time);
     const particlesMoving = photo?.renderParticles?.() ?? false;
-    const cursorBusy = !reduce && !coarsePointer && moveCursor();
     const previewBusy = movePreview();
     const lanyardBusy = moveLanyard(time);
     const orbitBusy = moveOrbit(time);
-    running = particlesMoving || cursorBusy || previewBusy || lanyardBusy || orbitBusy || !!lenis?.isScrolling;
+    running = particlesMoving || previewBusy || lanyardBusy || orbitBusy || !!lenis?.isScrolling;
     if (running) requestAnimationFrame(frame);
 };
 ['scroll', 'wheel', 'touchmove', 'keydown'].forEach((event) => addEventListener(event, wake, { passive: true }));
-if (!reduce) document.documentElement.classList.add('js-cursor');
 wake();
 
-// Cursor: dot + trailing halo that swells over links; ripples on click and on entering a link
-const dot = document.getElementById('cursor-dot'), halo = document.getElementById('cursor-halo');
-const cd = { x: -100, y: -100 }, ch = { x: -100, y: -100, s: .4, o: 0 };
-let hover = false;
-const ripple = (d) => {
-    const r = document.createElement('div');
-    r.className = 'cursor-ring';
-    r.style.cssText = `left:${ptr.x}px;top:${ptr.y}px;--d:${d}s`;
-    r.addEventListener('animationend', () => r.remove());
-    document.body.appendChild(r);
-};
-addEventListener('pointerdown', () => { if (!reduce && !coarsePointer) [0, .09, .18].forEach(ripple); }, { passive: true });
-// What is under the pointer drives the halo. Checked once per frame, so it
-// also catches content scrolling under a still pointer.
-const syncUnderPointer = () => {
-    const el = document.elementFromPoint(ptr.x, ptr.y);
-    const on = !!el?.closest('a, button, input, [data-hover]');
-    if (on && !hover && !reduce) ripple(0);
-    hover = on;
-};
-const moveCursor = () => {
-    syncUnderPointer();
-    cd.x = lerp(cd.x, ptr.x, .35); cd.y = lerp(cd.y, ptr.y, .35);
-    ch.x = lerp(ch.x, ptr.x, .14); ch.y = lerp(ch.y, ptr.y, .14);
-    ch.s = lerp(ch.s, hover ? 1 : .4, .15); ch.o = lerp(ch.o, hover ? 1 : 0, .15);
-    dot.style.transform = `translate3d(${cd.x}px,${cd.y}px,0) translate(-50%,-50%)`;
-    halo.style.transform = `translate3d(${ch.x}px,${ch.y}px,0) translate(-50%,-50%) scale(${ch.s})`;
-    halo.style.opacity = ch.o;
-    return Math.abs(ch.x - ptr.x) + Math.abs(ch.y - ptr.y) + Math.abs(ch.o - (hover ? 1 : 0)) > .2;
-};
-
+// Cursor: Originkit Glyph Burst (React), loaded on demand like the ribbon. The system cursor is hidden (.js-cursor) only
+// while this one follows the mouse, so it stays when the chunk fails to load
+if (!reduce && !coarsePointer) {
+    whenIdle(() => import('./glyph-cursor.jsx').then(({ mountGlyphCursor }) => {
+        const passToCursor = mountGlyphCursor(document.getElementById('cursor'));
+        ['pointermove', 'pointerdown'].forEach((type) => addEventListener(type, (event) => {
+            if (event.pointerType === 'touch') return;
+            passToCursor(event);
+            document.documentElement.classList.add('js-cursor');
+        }, { passive: true }));
+        document.documentElement.addEventListener('mouseleave', () => document.documentElement.classList.remove('js-cursor'));
+    }).catch(() => {}), 1500);
+}
 
 // "Proyek": hovering a cover shows a panel that trails the pointer. A click, tap or Enter opens the detail dialog;
 // without JS the card is a plain link.
