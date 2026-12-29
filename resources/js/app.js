@@ -325,13 +325,12 @@ if (!reduce && !coarsePointer) {
     }).catch(() => {}), 1500);
 }
 
-// "Proyek": hovering a cover shows a panel that trails the pointer. A click, tap or Enter opens the detail dialog;
+// "Proyek": hovering a cover turns the pointer into a round "Lihat". A click, tap or Enter opens the detail dialog;
 // without JS the card is a plain link.
 const detail = document.getElementById('project-detail');
 const preview = document.getElementById('project-preview');
-const previewPanel = preview.querySelector('.preview-panel');
 const previewRing = preview.querySelector('.preview-ring');
-const pp = { x: 0, y: 0 }, pr = { x: 0, y: 0 };
+const pr = { x: 0, y: 0 };
 let previewing = false;
 const hidePreview = () => {
     previewing = false;
@@ -351,11 +350,11 @@ const openDetail = (card) => {
     if (detail.open) return;
     const text = (selector) => card.querySelector(selector).textContent;
     const image = document.getElementById('detail-image');
-    image.src = card.querySelector('img').src;
+    image.src = card.dataset.image;
     image.alt = card.querySelector('img').alt;
-    image.style.background = card.dataset.color;
+    image.style.background = `color-mix(in oklab, ${card.dataset.color} 35%, #18122e)`;
     document.getElementById('detail-title').textContent = text('h3');
-    document.getElementById('detail-meta').textContent = text('[data-meta]');
+    document.getElementById('detail-meta').textContent = card.dataset.meta;
     document.getElementById('detail-desc').textContent = text('[data-desc]');
     const link = document.getElementById('detail-link');
     link.href = card.href;
@@ -382,7 +381,7 @@ detail.addEventListener('submit', closeDetail); // "Tutup"
 detail.addEventListener('cancel', closeDetail); // Escape, or Back on Android
 detail.addEventListener('close', () => lenis?.start());
 detail.addEventListener('click', (event) => { if (event.target === detail) closeDetail(event); }); // the backdrop
-document.querySelectorAll('[data-project]').forEach((card, index) => {
+document.querySelectorAll('[data-project]').forEach((card) => {
     card.addEventListener('click', (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey) return; // still a normal link for a new tab
         event.preventDefault();
@@ -392,19 +391,24 @@ document.querySelectorAll('[data-project]').forEach((card, index) => {
     const cover = card.querySelector('[data-cover]');
     cover.addEventListener('pointerenter', (event) => {
         if (event.pointerType !== 'mouse') return;
-        if (!previewing) { pp.x = pr.x = event.clientX; pp.y = pr.y = event.clientY; }
+        if (!previewing) { pr.x = event.clientX; pr.y = event.clientY; }
         previewing = true;
         document.documentElement.classList.add('previewing');
-        preview.style.setProperty('--index', index);
         wake();
     });
     cover.addEventListener('pointerleave', hidePreview);
+    // the device turns with the mouse, see .device in app.css
+    const turnDevice = (x, y) => { card.style.setProperty('--mx', x); card.style.setProperty('--my', y); };
+    card.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse' || motionPaused) return;
+        const box = card.getBoundingClientRect();
+        turnDevice(((event.clientX - box.left) / box.width * 2 - 1).toFixed(2), ((event.clientY - box.top) / box.height * 2 - 1).toFixed(2));
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => turnDevice(0, 0));
 });
 const movePreview = () => {
     if (!previewing) return false;
-    pp.x = lerp(pp.x, ptr.x, .1); pp.y = lerp(pp.y, ptr.y, .1);
     pr.x = lerp(pr.x, ptr.x, .22); pr.y = lerp(pr.y, ptr.y, .22);
-    previewPanel.style.translate = `${pp.x}px ${pp.y}px`;
     previewRing.style.translate = `${pr.x}px ${pr.y}px`;
     return true;
 };

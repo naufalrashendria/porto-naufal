@@ -11,7 +11,7 @@ export function mountHeroBackground(host, startPaused) {
     let paused = startPaused;
     const render = () => root?.render(
         <GlimmerVale
-            background="#0c0d11"
+            background="#0f0b1e"
             speed={paused ? 0 : 50}
             density={40} // lighter to draw than the default 60
             advanced={{ grain: 0 }} // barely visible, but blended over the whole hero every frame

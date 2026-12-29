@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Naufal Rashendria Syairianto | Web Developer</title>
     <meta name="description" content="Portofolio Naufal, mahasiswa PENS yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
-    <meta name="theme-color" content="#0c0d11">
+    <meta name="theme-color" content="#0f0b1e">
     <meta property="og:title" content="Naufal Rashendria Syairianto | Web Developer">
     <meta property="og:description" content="Portofolio Naufal, mahasiswa PENS yang membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python.">
     <meta property="og:image" content="{{ asset('images/naufal.webp') }}">
@@ -35,7 +35,7 @@
     $email = config('app.contact_email');
     $links = ['GitHub' => 'https://github.com/naufalrashendria', 'LinkedIn' => '', 'Instagram' => 'https://www.instagram.com/pallaaee_/', 'TikTok' => 'https://www.tiktok.com/@fallzx_z', 'CV (PDF)' => ''];
     $manifesto = 'Halo, saya Naufal. Saat ini saya kuliah di Politeknik Elektronika Negeri Surabaya (PENS), setelah lulus dari jurusan TKJ di SMKN 1 Kota Kediri. Sekarang saya fokus membangun aplikasi web dengan Laravel dan aplikasi Android dengan Python, dari tampilan sampai database.';
-    // Nama, teknologi, tahun, jenis, gambar, penjelasan, link, warna latar panel pratinjau.
+    // Nama, teknologi, tahun, jenis, gambar, penjelasan, link, warna kartu.
     $works = [
         ['Flex Mansion', 'Toko • HR • Finance', '2026', 'Aplikasi web internal', '/images/projects/flexmansion.webp',
             'Sistem untuk mengelola perusahaan Flex Mansion dalam satu dashboard: stok, penjualan, customer, dan komisi toko, data karyawan dan kehadiran, sampai pengeluaran dan laba rugi. Aplikasinya bersifat internal, jadi hanya bisa dilihat lewat gambar.',
@@ -45,10 +45,10 @@
             '/images/projects/tangkisku.webp', '#17603a'],
         ['POS Naufal App', 'Python • Kivy • Firebase', '2026', 'Aplikasi mobile', '/images/projects/pos-naufal.svg',
             'Aplikasi kasir Android: login, katalog & stok produk, scan barcode, keranjang, dan cetak struk ke printer thermal.',
-            'https://github.com/naufalrashendria/projek-aplikasi', '#191a21'],
+            'https://github.com/naufalrashendria/projek-aplikasi', '#5b3fb0'],
         ['Portofolio Ini', 'Laravel • Tailwind • WebGL', '2026', 'Website', '/images/projects/portofolio.webp',
             'Situs yang sedang kamu buka. Foto di bagian Tentang digambar ulang dari puluhan ribu partikel WebGL.',
-            'https://github.com/naufalrashendria', '#171a2b'],
+            'https://github.com/naufalrashendria', '#9c3f74'],
     ];
     // Id bagian => judul bagian, lalu isinya: tempat, judul, periode, label, cerita singkat; terbaru di atas. Periode dan cerita yang kosong tidak ditampilkan.
     $timelines = [
@@ -110,7 +110,7 @@
             <button type="button" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu-panel" class="relative z-10 block h-10 w-25 overflow-hidden rounded-full bg-(--accent) font-semibold uppercase tracking-tight text-(--bg)">
                 <span aria-hidden="true" class="menu-slider"><span data-text="Menu">Menu</span><span data-text="Tutup">Tutup</span></span>
             </button>
-            <div id="menu-panel" inert data-lenis-prevent class="absolute -right-2.5 -top-2.5 max-h-[calc(100svh-20px)] w-75 overflow-y-auto rounded-[25px] border border-white/10 bg-[#22242c]/95 px-10 pb-10 pt-20 backdrop-blur-sm">
+            <div id="menu-panel" inert data-lenis-prevent class="absolute -right-2.5 -top-2.5 max-h-[calc(100svh-20px)] w-75 overflow-y-auto rounded-[25px] border border-white/10 bg-[#231a45]/95 px-10 pb-10 pt-20 backdrop-blur-sm">
                 <nav aria-label="Menu utama" class="flex flex-col gap-3.5">
                     @foreach (['about' => 'Tentang', 'works' => 'Proyek', 'education' => 'Pendidikan', 'experience' => 'Pengalaman', 'skills' => 'Keahlian', 'contact' => 'Kontak'] as $id => $label)
                         <a href="#{{ $id }}" style="--i:{{ $loop->index }}" class="menu-link text-[42px] leading-none tracking-tight hover:text-(--accent)">{{ $label }}</a>
@@ -133,7 +133,7 @@
         {{-- Originkit Glimmer Vale (React) is mounted here by app.js --}}
         <div id="hero-background" aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_75%_30%,rgba(182,168,255,.16),transparent_70%),radial-gradient(ellipse_60%_40%_at_90%_55%,rgba(255,154,107,.14),transparent_70%),var(--bg)]"></div>
         {{-- darkens the background behind the text: from below on phones, from the left next to the card --}}
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_4%,rgba(12,13,17,.82)_32%,rgba(12,13,17,.55)_50%,transparent_68%)] md:bg-[linear-gradient(to_top,var(--bg),transparent_25%),linear-gradient(to_right,rgba(12,13,17,.5),rgba(12,13,17,.45)_40%,transparent_72%)]"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_4%,rgba(15,11,30,.82)_32%,rgba(15,11,30,.55)_50%,transparent_68%)] md:bg-[linear-gradient(to_top,var(--bg),transparent_25%),linear-gradient(to_right,rgba(15,11,30,.5),rgba(15,11,30,.45)_40%,transparent_72%)]"></div>
         <div class="relative mx-auto w-full max-w-7xl px-6 pb-10 md:px-10 md:pb-0 md:pt-20">
             {{-- its own dark patch: on tablets and small phones it lies over the bright hill --}}
             <p class="hero-in micro-label -ml-3 w-fit rounded-full bg-(--bg)/60 px-3 py-1" style="--d:.1s">Halo, saya</p>
@@ -146,7 +146,7 @@
                 <p class="mt-5 text-xl font-semibold tracking-tight md:mt-8 md:text-3xl">Web &amp; Android Developer</p>
                 <p class="mt-2 max-w-md text-base leading-relaxed md:max-w-[min(28rem,42vw)] md:text-lg">Membuat aplikasi web dengan Laravel dan aplikasi Android dengan Python.</p>
                 <div class="mt-6 flex flex-wrap gap-3 md:mt-8">
-                    <a href="#works" class="micro-label inline-flex min-h-11 items-center rounded-full bg-(--accent) px-6 text-(--bg)! transition-colors duration-300 hover:bg-(--fg) hover:text-(--bg)!">Lihat proyek</a>
+                    <a href="#works" class="micro-label inline-flex min-h-11 items-center rounded-full bg-(image:--sunset) px-6 text-(--bg)! transition-colors duration-300 hover:bg-(--fg) hover:bg-none hover:text-(--bg)!">Lihat proyek</a>
                     @if ($links['GitHub'])<a href="{{ $links['GitHub'] }}" target="_blank" rel="noopener" class="micro-label inline-flex min-h-11 items-center rounded-full border border-[#efedf240] px-6 text-(--fg)! transition-colors duration-300 hover:border-(--accent) hover:text-(--accent)!">GitHub ↗</a>@endif
                 </div>
             </div>
@@ -156,9 +156,38 @@
             <div id="lanyard">
                 <svg aria-hidden="true" class="lanyard-strap">
                     <defs>
-                        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f2f0fa"/><stop offset=".45" stop-color="#a3a1b3"/><stop offset="1" stop-color="#dad8e6"/></linearGradient>
-                        {{-- clamp and ring in one piece; the ring goes over the card's edge into the slot --}}
-                        <symbol id="lanyard-clip" viewBox="0 -20 60 66"><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="#5b596b" stroke-width="6"/><ellipse cx="30" cy="25" rx="10" ry="16" fill="none" stroke="url(#metal)" stroke-width="4"/><rect x="6" y="-16" width="48" height="26" rx="4" fill="url(#metal)"/><path d="M8 -11H52" stroke="#fff" stroke-opacity=".6"/></symbol>
+                        {{-- metal: "metal" runs down the clamp with a hard horizon line like polished steel, "round" shades a cylinder from side to side --}}
+                        <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".12" stop-color="#d9d8e2"/><stop offset=".46" stop-color="#8f8d9c"/><stop offset=".54" stop-color="#5d5b69"/><stop offset=".6" stop-color="#b4b2c0"/><stop offset=".88" stop-color="#efeef5"/><stop offset="1" stop-color="#9a98a7"/></linearGradient>
+                        <linearGradient id="metal-round"><stop stop-color="#3b3a45"/><stop offset=".3" stop-color="#f7f6fb"/><stop offset=".55" stop-color="#a3a1af"/><stop offset="1" stop-color="#2f2e38"/></linearGradient>
+                        <linearGradient id="metal-sides"><stop stop-opacity=".55"/><stop offset=".14" stop-opacity="0"/><stop offset=".84" stop-opacity="0"/><stop offset="1" stop-opacity=".6"/></linearGradient>
+                        <linearGradient id="metal-ring" x2="0" y2="1"><stop stop-color="#6b6977"/><stop offset=".3" stop-color="#dddce6"/><stop offset=".62" stop-color="#a5a3b1"/><stop offset="1" stop-color="#454350"/></linearGradient>
+                        <linearGradient id="metal-behind"><stop stop-color="#454350"/><stop offset="1" stop-color="#6d6a79"/></linearGradient>
+                        <linearGradient id="metal-glint"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                        {{-- clamp, swivel and ring in one piece. The ring goes through the card: its left half lies over the front and dips into the slot,
+                             its right half runs behind, so it shows only above the card's edge (y 20) and through the slot (y 35 to 48) --}}
+                        <clipPath id="ring-behind"><path d="M30 -20H60V20H30zM30 35H60V48H30z"/></clipPath>
+                        <clipPath id="ring-shadow"><path d="M0 20H60V35H0z"/></clipPath>
+                        <clipPath id="clamp-shape"><rect x="5" y="-19" width="50" height="25" rx="4.5"/></clipPath>
+                        <symbol id="lanyard-clip" viewBox="0 -20 60 66">
+                            <g fill="none">
+                                <g clip-path="url(#ring-behind)"><path d="M30 10A13 16 0 0 1 30 42" stroke="#1b1a22" stroke-width="6.8"/><path d="M30 10A13 16 0 0 1 30 42" stroke="url(#metal-behind)" stroke-width="5.4"/><path d="M36 13.5A13 16 0 0 1 37.5 37.5" stroke="#b9b7c5" stroke-width="1.2" stroke-linecap="round"/></g>
+                                {{-- the shadow it throws on the card: stacked strokes instead of a blur filter, which would be redrawn on every frame of a turn --}}
+                                <g clip-path="url(#ring-shadow)" stroke="#000" stroke-opacity=".12"><path d="M34 13A13 16 0 0 0 34 45" stroke-width="13"/><path d="M34 13A13 16 0 0 0 34 45" stroke-width="11.5"/><path d="M34 13A13 16 0 0 0 34 45" stroke-width="10"/><path d="M34 13A13 16 0 0 0 34 45" stroke-width="8.5"/><path d="M34 13A13 16 0 0 0 34 45" stroke-width="7"/><path d="M34 13A13 16 0 0 0 34 45" stroke-width="5.5"/></g>
+                                <path d="M30 10A13 16 0 0 0 30 42" stroke="#1b1a22" stroke-width="6.8"/>
+                                <path d="M30 10A13 16 0 0 0 30 42" stroke="url(#metal-ring)" stroke-width="5.4"/>
+                                <path d="M30 11.8A11.2 14.2 0 0 0 30 40.2" stroke="#000" stroke-opacity=".3" stroke-width="1.6"/>
+                                <path d="M23 12.6A14 17 0 0 0 20.6 37" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-linecap="round"/>
+                            </g>
+                            <rect x="24.5" y="4" width="11" height="10" rx="2.5" fill="url(#metal-round)" stroke="#1b1a22" stroke-width=".7"/>
+                            <path d="M25 10.5H35" stroke="#1b1a22" stroke-opacity=".6"/>
+                            <rect x="5" y="-17" width="50" height="25" rx="4.5" fill="#34323d"/>
+                            <g clip-path="url(#clamp-shape)">
+                                <path d="M5 -19H55V6H5z" fill="url(#metal)"/>
+                                <path d="M5 -19H55V6H5z" fill="url(#metal-sides)"/>
+                                <path class="clamp-glint" d="M14 6L22 -19H36L28 6z" fill="url(#metal-glint)"/>
+                            </g>
+                            <rect x="5.4" y="-18.6" width="49.2" height="24.2" rx="4.1" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8"/>
+                        </symbol>
                     </defs>
                     <path class="strap-band" d="M-20 0H20V190H-20z" fill="#18191f"/>
                     <path class="strap-edge" d="M-20 0V190" stroke="#efedf233"/>
@@ -240,29 +269,43 @@
       </div>
     </section>
 
-    <section id="works" class="project-showcase overflow-clip pb-24 pt-16 md:pb-32 md:pt-24">
-        <h2 data-reveal="letters" class="mb-10 text-5xl font-extrabold uppercase leading-none tracking-tight md:mb-14 md:text-8xl">
-            <span class="sr-only">Proyek pilihan</span>
-            {{-- 6 copies: slides left by exactly one copy (see .title-track), so the row never runs out on wide screens --}}
-            <span aria-hidden="true" class="title-track flex w-max select-none">
-                @for ($i = 0; $i < 6; $i++)<span class="flex shrink-0 items-center">{!! $letters('Proyek') !!}<span class="mx-[.25em] size-[.32em] rounded-full bg-(--accent)"></span>{!! $letters('pilihan', 6) !!}<span class="mx-[.25em] size-[.32em] rounded-full bg-(--accent)"></span></span>@endfor
-            </span>
-        </h2>
-        {{-- wide and narrow cards alternate per row: 7/5, then 5/7 --}}
-        <ol class="mx-auto grid max-w-7xl gap-x-6 gap-y-14 px-6 md:grid-cols-12 md:gap-y-20 md:px-10" aria-label="Daftar proyek">
+    <section id="works" class="overflow-clip pb-24 pt-16 md:pb-32 md:pt-24">
+        <div class="mx-auto mb-12 max-w-7xl px-6 text-center md:mb-16 md:px-10">
+            <p data-reveal class="micro-label mx-auto w-fit rounded-full border border-[#b6a8ff66] px-4 py-2">{{ count($works) }} proyek</p>
+            <h2 data-reveal="letters" class="mt-6 font-extrabold leading-none tracking-tight" style="font-size:clamp(44px,8.5vw,124px)">
+                <span class="sr-only">Proyek pilihan</span>
+                <span aria-hidden="true">{!! $letters('Proyek') !!}</span>
+                {{-- starts at 5, so the colours carry on from the first word --}}
+                <span aria-hidden="true" class="relative inline-block">{!! $letters('pilihan', 5) !!}<svg viewBox="0 0 300 24" preserveAspectRatio="none" class="works-stroke"><path pathLength="1" d="M4 17C70 5 150 3 296 9C210 9 130 13 84 21"/></svg></span>
+            </h2>
+            <p data-reveal class="mx-auto mt-8 max-w-md leading-relaxed text-[#efedf2cc] md:text-lg">Aplikasi web, aplikasi mobile, dan website yang pernah saya buat.</p>
+        </div>
+        {{-- each project on a 3D laptop or phone (.device in app.css) that turns with the mouse; device and text swap sides per row --}}
+        <ol class="mx-auto grid max-w-7xl gap-20 px-6 md:px-10 lg:gap-28" aria-label="Daftar proyek">
             @foreach ($works as $i => [$name, $tags, $year, $category, $image, $desc, $url, $color])
-                <li data-reveal style="--d:{{ $i % 2 * .12 }}s" class="{{ in_array($i % 4, [0, 3]) ? 'md:col-span-7' : 'md:col-span-5' }}">
-                    <a href="{{ $url }}" target="_blank" rel="noopener" data-project data-color="{{ $color }}" class="group block">
-                        <div data-cover class="relative aspect-4/3 overflow-hidden rounded-3xl border border-[#efedf226] transition-colors duration-300 group-hover:border-(--accent) md:aspect-auto md:h-105">
-                            <img src="{{ $image }}" alt="Tampilan {{ $name }}" loading="lazy" class="h-full w-full object-cover object-left transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none">
-                            <span class="micro-label absolute bottom-4 right-4 rounded-full bg-(--accent) px-4 py-2.5 text-(--bg)!">Lihat detail</span>
+                @php($isPhone = str_contains($category, 'mobile'))
+                <li>
+                    <a href="{{ $url }}" target="_blank" rel="noopener" data-project data-image="{{ $image }}" data-color="{{ $color }}" data-meta="{{ $category }} · {{ $year }} · {{ str_replace(' • ', ', ', $tags) }}" style="--tint:{{ $color }};--side:{{ $i % 2 ? -1 : 1 }}" class="work group">
+                        <div @class(['work-stage', 'lg:order-2' => $i % 2])>
+                            <div @class(['device', 'phone' => $isPhone, 'laptop' => ! $isPhone])>
+                                <div class="device-lid">
+                                    <div data-cover class="device-screen">
+                                        {{-- the phone drawing shows a whole phone: only its screen goes on the device --}}
+                                        <img src="{{ $image }}" alt="Tampilan {{ $name }}" loading="lazy" @class(['drawn-phone' => str_ends_with($image, 'pos-naufal.svg')])>
+                                    </div>
+                                </div>
+                                @unless ($isPhone)<div class="laptop-deck"><span class="laptop-keys"></span><span class="laptop-pad"></span></div>@endunless
+                            </div>
                         </div>
-                        <div class="mt-5 flex items-baseline justify-between gap-4">
-                            <h3 class="text-2xl font-semibold tracking-tight transition-colors group-hover:text-(--accent) md:text-3xl">{{ $name }}</h3>
-                            <span class="shrink-0 font-mono text-xs text-[#efedf2b3]">{{ str_pad($i + 1, 2, 0, STR_PAD_LEFT) }}</span>
+                        <div data-reveal>
+                            <p class="font-mono text-xs uppercase tracking-wider text-[#efedf2cc]">{{ $category }} · {{ $year }}</p>
+                            <h3 class="mt-4 text-4xl font-extrabold leading-none tracking-tight transition-colors group-hover:text-(--accent) lg:text-6xl">{{ $name }}</h3>
+                            <p data-desc class="mt-5 leading-relaxed text-[#efedf2cc]">{{ $desc }}</p>
+                            <p class="mt-6 flex flex-wrap gap-2">
+                                @foreach (explode(' • ', $tags) as $tag)<span class="rounded-full border border-[#efedf240] px-3 py-1.5 text-xs">{{ $tag }}</span>@endforeach
+                            </p>
+                            <span class="mt-8 inline-block rounded-full bg-(image:--sunset) px-6 py-3 text-sm font-bold text-(--bg)">Lihat detail</span>
                         </div>
-                        <p data-meta class="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#efedf2b3]">{{ $category }} · {{ $year }} · {{ str_replace(' • ', ', ', $tags) }}</p>
-                        <p data-desc class="mt-3 max-w-lg text-sm leading-relaxed text-[#efedf299] md:text-base">{{ $desc }}</p>
                     </a>
                 </li>
             @endforeach
@@ -381,7 +424,7 @@
                                     <svg aria-hidden="true" viewBox="0 0 24 24" class="line-icon size-4 shrink-0 text-[#efedf299] transition group-hover:translate-x-0.5 group-hover:text-(--accent)">{!! $icons['Buka'] !!}</svg></a></li>
                             @endforeach
                         </ul>
-                        <img src="/images/naufal-tentang.webp" alt="" width="740" height="915" loading="lazy" class="mt-6 h-56 w-full rounded-2xl bg-[#22242c] object-contain object-bottom pt-4 grayscale lg:min-h-56 lg:grow lg:basis-0">
+                        <img src="/images/naufal-tentang.webp" alt="" width="740" height="915" loading="lazy" class="mt-6 h-56 w-full rounded-2xl bg-[#231a45] object-contain object-bottom pt-4 grayscale lg:min-h-56 lg:grow lg:basis-0">
                     </div>
                 </div>
 
@@ -454,25 +497,18 @@
 </footer>
 {{-- Project preview: follows the pointer over a cover (app.js) --}}
 <div id="project-preview" aria-hidden="true">
-    <div class="preview-panel">
-        <div class="preview-strip">
-            @foreach ($works as $work)
-                <div class="grid h-full place-items-center" style="background:{{ $work[7] }}"><img src="{{ $work[4] }}" alt="" loading="lazy" class="max-h-60 w-75 rounded-xl object-contain"></div>
-            @endforeach
-        </div>
-    </div>
     <div class="preview-ring">
         <span class="text-sm font-bold">Lihat</span>
     </div>
 </div>
-<dialog id="project-detail" aria-labelledby="detail-title" data-lenis-prevent class="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-32px))] overflow-y-auto rounded-3xl border border-[#efedf226] bg-[#14151b] text-(--fg) backdrop:bg-black/75">
+<dialog id="project-detail" aria-labelledby="detail-title" data-lenis-prevent class="m-auto max-h-[92dvh] w-[min(1080px,calc(100%-32px))] overflow-y-auto rounded-3xl border border-[#efedf226] bg-[#18122e] text-(--fg) backdrop:bg-black/75">
     <form method="dialog" class="sticky top-0 z-10 h-0 text-right"><button class="micro-label mr-4 mt-4 min-h-11 rounded-full bg-(--bg) px-5 text-(--fg)! transition-colors hover:text-(--accent)! focus-visible:-outline-offset-4!">Tutup ✕</button></form>
     <img id="detail-image" alt="" class="max-h-[58dvh] w-full object-contain">
     <div class="p-6 md:p-10">
         <h3 id="detail-title" class="text-3xl font-bold tracking-tight md:text-5xl"></h3>
         <p id="detail-meta" class="mt-3 font-mono text-[11px] uppercase leading-relaxed tracking-wider text-[#efedf2b3]"></p>
         <p id="detail-desc" class="mt-5 max-w-2xl leading-relaxed text-[#efedf2cc] md:text-lg"></p>
-        <a id="detail-link" target="_blank" rel="noopener" class="micro-label mt-7 inline-flex min-h-11 items-center rounded-full bg-(--accent) px-6 text-(--bg)! transition-colors hover:bg-(--fg)"></a>
+        <a id="detail-link" target="_blank" rel="noopener" class="micro-label mt-7 inline-flex min-h-11 items-center rounded-full bg-(image:--sunset) px-6 text-(--bg)! transition-colors hover:bg-(--fg) hover:bg-none"></a>
     </div>
 </dialog>
 <div id="cursor" aria-hidden="true"></div>
