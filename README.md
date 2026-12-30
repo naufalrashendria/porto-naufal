@@ -11,7 +11,7 @@ Situs portofolio Naufal Rashendria Syairianto, mahasiswa Politeknik Elektronika 
 | [TangkisKu](public/images/projects/tangkisku.webp) | Laravel, Midtrans, SQLite | Sistem sewa lapangan badminton dengan pembayaran online, e-tiket QR, dan dashboard pengelola (hanya gambar) |
 | [POS Naufal App](https://github.com/naufalrashendria/projek-aplikasi) | Python, Kivy, Firebase | Kasir Android dengan stok produk, scan barcode, dan cetak struk |
 | [Flex Mansion](public/images/projects/flexmansion.webp) | Aplikasi web internal | Sistem pengelolaan toko, HR, dan keuangan perusahaan (hanya gambar) |
-| Portofolio ini | Laravel, Tailwind, WebGL | Situs satu halaman dengan foto yang digambar ulang dari partikel WebGL |
+| Portofolio ini | Laravel, Tailwind, JavaScript | Situs satu halaman bertema gelap dengan kartu ID yang bisa diayun |
 
 ## Teknologi situs ini
 

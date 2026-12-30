@@ -3,7 +3,7 @@ import 'lenis/dist/lenis.css';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let motionPaused = false; // the visitor's "Jeda animasi" in the menu
-let pauseHero = null;
+let pauseSprite = null;
 const coarsePointer = matchMedia('(pointer: coarse)').matches;
 const lerp = (a, b, k) => a + (b - a) * k;
 // heavy one-off setup waits for a quiet main thread (Safari has no requestIdleCallback)
@@ -45,253 +45,19 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('cli
 // Back/Forward during an anchor glide: let the browser's scroll win instead of Lenis finishing the old glide
 addEventListener('popstate', () => { lenis?.stop(); lenis?.start(); });
 
-const photo = document.getElementById('portrait');
-const particleCanvas = document.getElementById('portrait-particles');
 const ptr = { x: -100, y: -100 };
 
-// Originkit Glimmer Vale (React) behind the hero, loaded on demand so React stays out of the main bundle
-const heroHost = document.getElementById('hero-background');
-// reduced motion: not mounted at all (it would redraw every frame even when still); the CSS glow stays instead
-if (heroHost && !reduce) {
-    // after first paint and once the main thread is idle: React's parse and the shader compile are the heaviest
-    // tasks of the load; the CSS glow covers the gap and the scene fades in over it
-    whenIdle(() => import('./hero-background.jsx')
-        .then(({ mountHeroBackground }) => { pauseHero = mountHeroBackground(heroHost, motionPaused); })
-        .catch(() => {}), 1500); // chunk failed to load: the CSS glow stays
-}
-
-// The portrait in "Tentang" as ~30k particles drawn by WebGL in a single call. They fly in the first time
-// the section is reached, scatter and fade as it scrolls out of view either way and reassemble as it comes
-// back (pure functions of time and scroll), and bulge away from the pointer. The CPU only updates uniforms.
-const PARTICLE_VERTEX = `
-    attribute vec2 aHome;
-    attribute vec2 aScatter;
-    attribute float aDelay;
-    attribute vec4 aColor;
-    uniform vec2 uCanvas;
-    uniform vec2 uOrigin;
-    uniform float uRatio;
-    uniform float uSnap;
-    uniform float uElapsed;
-    uniform float uIntroDuration;
-    uniform float uProgress;
-    uniform float uPointSize;
-    uniform vec2 uPointer;
-    uniform float uPointerStrength;
-    uniform float uRadius;
-    varying vec4 vColor;
-
-    void main() {
-        float intro = clamp((uElapsed - aDelay) / uIntroDuration, 0.0, 1.0);
-        float spread = max(uProgress, pow(1.0 - intro, 3.0) * 1.3); // 1 - easeOutCubic
-        vec2 position = aHome + aScatter * spread;
-        vec2 away = position - uPointer;
-        float distance = length(away);
-        position += away / max(distance, 1.0) * (1.0 - smoothstep(0.0, uRadius, distance)) * uRadius * 0.22 * uPointerStrength;
-        // lock every dot to whole device pixels, otherwise 125%/150% screens show moiré bands
-        vec2 device = floor((position + uOrigin) * uRatio) + uSnap;
-        vec2 clip = device / (uCanvas * uRatio) * 2.0 - 1.0;
-        gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
-        gl_PointSize = uPointSize;
-        vColor = aColor;
-    }
-`;
-const PARTICLE_FRAGMENT = `
-    precision mediump float;
-    uniform float uAlpha;
-    varying vec4 vColor;
-
-    void main() {
-        float alpha = vColor.a * uAlpha;
-        gl_FragColor = vec4(vColor.rgb * alpha, alpha); // premultiplied, matches the canvas default
-    }
-`;
-
-const initParticles = () => {
-    const portrait = photo.querySelector('.portrait-image');
-    const gl = particleCanvas.getContext('webgl', { antialias: false });
-    if (!gl) return; // no WebGL: the plain <img> stays visible
-    const compile = (type, source) => {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        return shader;
-    };
-    const program = gl.createProgram();
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, PARTICLE_VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, PARTICLE_FRAGMENT));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-
-    const uniform = Object.fromEntries(['uCanvas', 'uOrigin', 'uRatio', 'uSnap', 'uElapsed', 'uIntroDuration', 'uProgress', 'uPointSize', 'uPointer', 'uPointerStrength', 'uRadius', 'uAlpha']
-        .map((name) => [name, gl.getUniformLocation(program, name)]));
-    const geometry = gl.createBuffer();
-    const colors = gl.createBuffer();
-    const bindAttribute = (buffer, name, size, type, normalized, stride, offset) => {
-        const location = gl.getAttribLocation(program, name);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.enableVertexAttribArray(location);
-        gl.vertexAttribPointer(location, size, type, normalized, stride, offset);
-    };
-    // geometry per particle: home x/y, scatter x/y, intro delay = 5 floats
-    bindAttribute(geometry, 'aHome', 2, gl.FLOAT, false, 20, 0);
-    bindAttribute(geometry, 'aScatter', 2, gl.FLOAT, false, 20, 8);
-    bindAttribute(geometry, 'aDelay', 1, gl.FLOAT, false, 20, 16);
-    bindAttribute(colors, 'aColor', 4, gl.UNSIGNED_BYTE, true, 0, 0);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(0, 0, 0, 0);
-
-    const duotoneShadow = [34, 34, 42];
-    const duotoneLight = [239, 237, 242]; // --fg
-    const duotoneAccent = [255, 165, 122]; // --accent
-    const introDuration = 1400;
-    const introStagger = 700;
-    gl.uniform1f(uniform.uIntroDuration, introDuration);
-    gl.uniform1f(uniform.uRadius, 110);
-
-    const sampleCanvas = document.createElement('canvas');
-    const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
-    const push = { x: 0, y: 0, strength: 0 }; // smoothed pointer bulge
-    let count = 0;
-    let pad = 240; // room around the photo so scattered particles are not clipped
-    const origin = { x: 240, y: 240 }; // photo top-left inside the canvas, in CSS px
-    let width = 0;
-    let height = 0;
-    let introStart = 0;
-    let lastProgress = -1;
-    let needsDraw = false;
-
-    const resizeParticles = () => {
-        if (!portrait.naturalWidth || gl.isContextLost()) return;
-        const bounds = portrait.getBoundingClientRect();
-        // full device resolution keeps the dots crisp on 3x phones; less padding there keeps memory down
-        const ratio = Math.min(devicePixelRatio || 1, 3);
-        // the photo is smaller on phones, so a finer grid keeps the face readable (re-checked on rotate)
-        const small = innerWidth < 768;
-        // grid spacing and dot size in whole device pixels, so every gap is identical
-        const deviceStep = Math.max(2, Math.round((small ? 2 : 2.5) * ratio));
-        const step = deviceStep / ratio;
-        const dotPixels = Math.max(1, Math.round(deviceStep * .75));
-        const reachScale = small ? .65 : 1;
-        pad = small ? 170 : 240;
-        particleCanvas.style.setProperty('--pad', `${pad}px`);
-        width = bounds.width;
-        height = bounds.height;
-        // canvas edge on a device pixel, and backing store exactly 1:1 with its CSS size (no resampling)
-        const snapOffset = (edge) => ((edge - pad) * ratio - Math.round((edge - pad) * ratio)) / ratio;
-        origin.x = pad + snapOffset(bounds.left);
-        origin.y = pad + snapOffset(bounds.top);
-        particleCanvas.width = Math.max(1, Math.round((width + pad * 2) * ratio));
-        particleCanvas.height = Math.max(1, Math.round((height + pad * 2) * ratio));
-        const canvasWidth = particleCanvas.width / ratio;
-        const canvasHeight = particleCanvas.height / ratio;
-        Object.assign(particleCanvas.style, { left: `${-origin.x}px`, top: `${-origin.y}px`, width: `${canvasWidth}px`, height: `${canvasHeight}px` });
-        gl.viewport(0, 0, particleCanvas.width, particleCanvas.height);
-        gl.uniform2f(uniform.uCanvas, canvasWidth, canvasHeight);
-        gl.uniform2f(uniform.uOrigin, origin.x, origin.y);
-        gl.uniform1f(uniform.uRatio, ratio);
-        gl.uniform1f(uniform.uPointSize, dotPixels);
-        gl.uniform1f(uniform.uSnap, dotPixels % 2 ? .5 : 0); // odd sizes centre on a pixel, even on a pixel edge
-
-        sampleCanvas.width = Math.max(1, Math.round(width / step));
-        sampleCanvas.height = Math.max(1, Math.round(height / step));
-        sampleContext.clearRect(0, 0, sampleCanvas.width, sampleCanvas.height);
-        sampleContext.drawImage(portrait, 0, 0, sampleCanvas.width, sampleCanvas.height);
-        const pixels = sampleContext.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
-        const geometryData = [];
-        const colorData = [];
-        for (let y = 0; y < sampleCanvas.height; y++) {
-            for (let x = 0; x < sampleCanvas.width; x++) {
-                const index = (y * sampleCanvas.width + x) * 4;
-                if (pixels[index + 3] < 100) continue;
-                const px = x * step;
-                const py = y * step;
-                // scatter direction: away from the photo centre, with some noise and an upward drift
-                const angle = Math.atan2(py - height / 2, px - width / 2) + (Math.random() - .5) * 1.4;
-                const reach = (30 + Math.random() * 110) * reachScale;
-                geometryData.push(px, py, Math.cos(angle) * reach, Math.sin(angle) * reach - Math.random() * 60 * reachScale, Math.random() * introStagger);
-                // duotone in the site palette: shadows -> dark grey, lights -> off-white, a touch of the accent in the mid-tones
-                const luma = Math.min(1, Math.max(0, ((pixels[index] * .299 + pixels[index + 1] * .587 + pixels[index + 2] * .114) / 255 - .08) / .8));
-                const light = luma * luma * (3 - 2 * luma); // S-curve keeps the face readable
-                const accent = light * (1 - light) * .5;
-                for (let c = 0; c < 3; c++) colorData.push(Math.round(lerp(lerp(duotoneShadow[c], duotoneLight[c], light), duotoneAccent[c], accent)));
-                colorData.push(pixels[index + 3]);
-            }
-        }
-        gl.bindBuffer(gl.ARRAY_BUFFER, geometry);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(geometryData), gl.STATIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER, colors);
-        gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(colorData), gl.STATIC_DRAW);
-        count = colorData.length / 4;
-        needsDraw = true; // resizing cleared the canvas
-        wake();
-    };
-
-    // The ResizeObserver's first callback builds the particles when the image is already loaded
-    if (!portrait.complete) portrait.addEventListener('load', resizeParticles, { once: true });
-    new ResizeObserver(resizeParticles).observe(photo);
-    // browser zoom or a move to another monitor changes the DPR without resizing the (capped) photo
-    const watchPixelRatio = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
-        resizeParticles();
-        watchPixelRatio();
-    }, { once: true });
-    watchPixelRatio();
-    // GPU reset (driver crash, too many contexts): fall back to the plain photo
-    particleCanvas.addEventListener('webglcontextlost', () => { count = 0; photo.classList.remove('has-particles'); photo.style.opacity = ''; });
-
-    photo.renderParticles = () => {
-        if (!count) return false;
-        const bounds = particleCanvas.getBoundingClientRect(); // read before any style write this frame
-        // 0 while the photo's centre is in the middle 70% of the screen, rising to 1 as it reaches either edge
-        const centre = (bounds.top + bounds.height / 2 - innerHeight / 2) / (innerHeight / 2);
-        const progress = Math.min(1, Math.max(0, (Math.abs(centre) - .35) / .6));
-        photo.style.opacity = (1 - progress) ** 2.4;
-        if (progress >= 1) { lastProgress = progress; return false; }
-        const now = performance.now();
-        // the fly-in starts once the portrait is mostly on screen, not while the scroll fade still hides it
-        if (!introStart && progress < .3) introStart = now;
-        const introElapsed = introStart ? now - introStart : 0;
-        const introRunning = !!introStart && introElapsed < introDuration + introStagger;
-
-        const px = ptr.x - bounds.left - origin.x;
-        const py = ptr.y - bounds.top - origin.y;
-        const active = px >= 0 && px <= width && py >= 0 && py <= height;
-        if (active) {
-            if (push.strength < .01) { push.x = px; push.y = py; } // grow from the pointer, don't sweep in
-            push.x = lerp(push.x, px, .25);
-            push.y = lerp(push.y, py, .25);
-        }
-        push.strength = lerp(push.strength, active ? 1 : 0, .12);
-        const pushing = Math.abs(push.strength - (active ? 1 : 0)) > .005 || (active && Math.abs(push.x - px) + Math.abs(push.y - py) > .3);
-        // nothing changed since the last frame: the canvas keeps showing the last frame
-        if (!introRunning && !pushing && !needsDraw && progress === lastProgress) return false;
-        lastProgress = progress;
-        needsDraw = false;
-
-        gl.uniform1f(uniform.uElapsed, introElapsed);
-        gl.uniform1f(uniform.uProgress, progress);
-        gl.uniform2f(uniform.uPointer, push.x, push.y);
-        gl.uniform1f(uniform.uPointerStrength, push.strength);
-        gl.uniform1f(uniform.uAlpha, Math.min(1, introElapsed / 500));
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.drawArrays(gl.POINTS, 0, count);
-        // the <img> is hidden from the first draw; before the fly-in starts that draw is still transparent (uAlpha 0)
-        photo.classList.add('has-particles');
-        return introRunning || pushing;
-    };
-};
-// built in idle time after load (shader compile + sampling ~30k pixels): not during the load, not mid-scroll
-if (photo && particleCanvas && !reduce) whenIdle(initParticles, 3000);
-
+// Originkit Cobalt Sprite (React) in the hero, loaded on demand so React stays out of the main bundle. Reduced motion: a still picture
+whenIdle(() => import('./hero-sprite.jsx')
+    .then(({ mountHeroSprite }) => { pauseSprite = mountHeroSprite(document.getElementById('hero-sprite'), reduce || motionPaused); })
+    .catch(() => {}), 1500); // decoration only: the hero is complete without it
 
 addEventListener('pointermove', (event) => {
     ptr.x = event.clientX;
     ptr.y = event.clientY;
     wake();
 }, { passive: true });
-// A lifted finger or a mouse leaving the window must not keep pushing particles forever
+// A lifted finger or a mouse leaving the window must not leave its position behind
 const releasePointer = () => { ptr.x = ptr.y = -100; wake(); };
 addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') releasePointer(); }, { passive: true });
 addEventListener('pointercancel', releasePointer, { passive: true });
@@ -301,17 +67,17 @@ let running = false;
 const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 const frame = (time) => {
     lenis?.raf(time);
-    const particlesMoving = photo?.renderParticles?.() ?? false;
     const previewBusy = movePreview();
     const lanyardBusy = moveLanyard(time);
     const orbitBusy = moveOrbit(time);
-    running = particlesMoving || previewBusy || lanyardBusy || orbitBusy || !!lenis?.isScrolling;
+    const reelBusy = moveReel(time);
+    running = previewBusy || lanyardBusy || orbitBusy || reelBusy || !!lenis?.isScrolling;
     if (running) requestAnimationFrame(frame);
 };
 ['scroll', 'wheel', 'touchmove', 'keydown'].forEach((event) => addEventListener(event, wake, { passive: true }));
 wake();
 
-// Cursor: Originkit Glyph Burst (React), loaded on demand like the hero background. The system cursor is hidden (.js-cursor) only
+// Cursor: Originkit Glyph Burst (React), loaded on demand so React stays out of the main bundle. The system cursor is hidden (.js-cursor) only
 // while this one follows the mouse, so it stays when the chunk fails to load
 if (!reduce && !coarsePointer) {
     whenIdle(() => import('./glyph-cursor.jsx').then(({ mountGlyphCursor }) => {
@@ -324,6 +90,31 @@ if (!reduce && !coarsePointer) {
         document.documentElement.addEventListener('mouseleave', () => document.documentElement.classList.remove('js-cursor'));
     }).catch(() => {}), 1500);
 }
+
+// Hero name: letters rise like a wave under the mouse, the closer the higher, see #hero-name in app.css
+if (!reduce && !coarsePointer) {
+    const hero = document.getElementById('top'), letters = document.querySelectorAll('#hero-name .letter');
+    hero.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const boxes = [...letters].map((letter) => letter.getBoundingClientRect()); // all reads before the writes
+        letters.forEach((letter, i) => {
+            const { left, top, width, height } = boxes[i];
+            const near = Math.max(0, 1 - Math.hypot(event.clientX - left - width / 2, event.clientY - top - height / 2) / (height * 1.5));
+            letter.style.setProperty('--near', (near * near * (3 - 2 * near)).toFixed(2));
+        });
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => letters.forEach((letter) => letter.style.setProperty('--near', 0)));
+}
+
+// "Tentang": the night photo shows in a circle around the mouse or finger, see .about-night in app.css
+const aboutPhoto = document.querySelector('.about-photo'), aboutNight = aboutPhoto.querySelector('.about-night');
+['pointermove', 'pointerdown'].forEach((type) => aboutPhoto.addEventListener(type, (event) => {
+    const { left, top } = aboutNight.getBoundingClientRect();
+    aboutNight.style.setProperty('--mx', `${event.clientX - left}px`);
+    aboutNight.style.setProperty('--my', `${event.clientY - top}px`);
+    aboutNight.classList.add('on');
+}, { passive: true }));
+aboutPhoto.addEventListener('pointerleave', () => aboutNight.classList.remove('on')); // also when a finger lifts
 
 // "Proyek": hovering a cover turns the pointer into a round "Lihat". A click, tap or Enter opens the detail dialog;
 // without JS the card is a plain link.
@@ -350,9 +141,9 @@ const openDetail = (card) => {
     if (detail.open) return;
     const text = (selector) => card.querySelector(selector).textContent;
     const image = document.getElementById('detail-image');
-    image.src = card.dataset.image;
+    image.src = card.querySelector('img').src;
     image.alt = card.querySelector('img').alt;
-    image.style.background = `color-mix(in oklab, ${card.dataset.color} 35%, #18122e)`;
+    image.style.background = `color-mix(in oklab, ${card.dataset.color} 35%, #0d1413)`;
     document.getElementById('detail-title').textContent = text('h3');
     document.getElementById('detail-meta').textContent = card.dataset.meta;
     document.getElementById('detail-desc').textContent = text('[data-desc]');
@@ -385,26 +176,21 @@ document.querySelectorAll('[data-project]').forEach((card) => {
     card.addEventListener('click', (event) => {
         if (event.ctrlKey || event.metaKey || event.shiftKey) return; // still a normal link for a new tab
         event.preventDefault();
-        openDetail(card);
+        if (reelDragged && event.detail) return; // the end of a drag
+        if (card.parentElement === reelFront) openDetail(card);
+        else showProject(card.parentElement);
     });
+    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) showProject(card.parentElement); });
     if (reduce || coarsePointer) return;
     const cover = card.querySelector('[data-cover]');
     cover.addEventListener('pointerenter', (event) => {
-        if (event.pointerType !== 'mouse') return;
+        if (event.pointerType !== 'mouse' || reelDrag || card.parentElement !== reelFront) return;
         if (!previewing) { pr.x = event.clientX; pr.y = event.clientY; }
         previewing = true;
         document.documentElement.classList.add('previewing');
         wake();
     });
     cover.addEventListener('pointerleave', hidePreview);
-    // the device turns with the mouse, see .device in app.css
-    const turnDevice = (x, y) => { card.style.setProperty('--mx', x); card.style.setProperty('--my', y); };
-    card.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse' || motionPaused) return;
-        const box = card.getBoundingClientRect();
-        turnDevice(((event.clientX - box.left) / box.width * 2 - 1).toFixed(2), ((event.clientY - box.top) / box.height * 2 - 1).toFixed(2));
-    }, { passive: true });
-    card.addEventListener('pointerleave', () => turnDevice(0, 0));
 });
 const movePreview = () => {
     if (!previewing) return false;
@@ -412,6 +198,76 @@ const movePreview = () => {
     previewRing.style.translate = `${pr.x}px ${pr.y}px`;
     return true;
 };
+
+// "Proyek" carousel: an endless ring of cards. reelAt is the card in front (a fraction while moving), reelGoal where it is heading;
+// both keep counting past the last card, so the ring always turns the short way
+const reel = document.getElementById('works-reel'), reelNav = document.getElementById('reel-nav');
+const reelItems = [...reel.children];
+const mod = (value, size) => ((value % size) + size) % size;
+let reelAt = 0, reelGoal = 0, reelTime = 0, reelFront = null, reelDrag = null, reelDragged = false;
+const fromFront = (i, at) => mod(i - at + reelItems.length / 2, reelItems.length) - reelItems.length / 2; // -1: one to the left
+const drawReel = () => {
+    reelItems.forEach((item, i) => {
+        const offset = fromFront(i, reelAt), away = Math.abs(offset), side = Math.max(-1, Math.min(1, offset));
+        item.style.transform = `translateX(${side * 60}%) translateZ(${-Math.min(away, 2) * 190}px) rotateY(${-side * 42}deg)`;
+        item.style.opacity = Math.max(0, Math.min(1, 2.4 - away * 1.5)); // the neighbours at .9, the far side of the ring hidden
+        item.style.zIndex = Math.round(10 - away * 4);
+        item.style.pointerEvents = away > 1.4 ? 'none' : '';
+        item.querySelector('.work-text').style.opacity = Math.max(0, 1 - away * 2.5);
+    });
+    const front = mod(Math.round(reelAt), reelItems.length);
+    if (reelItems[front] === reelFront) return;
+    reelFront = reelItems[front];
+    const [spoken, shown] = reelNav.querySelectorAll('span');
+    spoken.textContent = `${reelFront.querySelector('h3').textContent}, proyek ${front + 1} dari ${reelItems.length}`;
+    shown.textContent = `${front + 1} / ${reelItems.length}`;
+};
+const moveReel = (time) => {
+    const seconds = Math.min(.05, (time - reelTime) / 1000); // after a pause, continue instead of jumping
+    reelTime = time;
+    if (reelDrag || reelAt === reelGoal) return false;
+    reelAt = reduce || Math.abs(reelGoal - reelAt) < .001 ? reelGoal : lerp(reelAt, reelGoal, 1 - Math.exp(-7 * seconds));
+    drawReel();
+    return reelAt !== reelGoal;
+};
+const turnReel = (goal) => { reelGoal = goal; hidePreview(); wake(); };
+const showProject = (item) => turnReel(Math.round(reelGoal + fromFront(reelItems.indexOf(item), reelGoal)));
+reel.classList.add('reel-ready');
+reelNav.hidden = false;
+drawReel();
+reelNav.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) turnReel(reelGoal + Number(button.dataset.step));
+});
+reel.addEventListener('pointerdown', (event) => {
+    if (event.button || reelDrag) return;
+    reelDrag = { id: event.pointerId, startX: event.clientX, startAt: reelAt, x: event.clientX, time: event.timeStamp, speed: 0 };
+    reelDragged = false;
+});
+reel.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== reelDrag?.id) return;
+    const moved = event.clientX - reelDrag.startX;
+    if (!reelDragged) {
+        if (Math.abs(moved) < 6) return;
+        reelDragged = true;
+        hidePreview();
+        reel.setPointerCapture(event.pointerId); // only now, so a plain click still lands on the card
+    }
+    reelDrag.speed = lerp(reelDrag.speed, (event.clientX - reelDrag.x) / Math.max(1, event.timeStamp - reelDrag.time), .4); // px per ms
+    reelDrag.x = event.clientX; reelDrag.time = event.timeStamp;
+    reelAt = reelDrag.startAt - moved / (reelItems[0].offsetWidth * .6);
+    drawReel();
+});
+const endReelDrag = (event) => {
+    if (event.pointerId !== reelDrag?.id) return;
+    const { speed, time } = reelDrag;
+    reelDrag = null;
+    // a flick goes on to the next card, a slow drag settles on the nearest
+    if (reelDragged) reelGoal = event.timeStamp - time < 100 && Math.abs(speed) > .3 ? (speed < 0 ? Math.ceil(reelAt) : Math.floor(reelAt)) : Math.round(reelAt);
+    wake();
+};
+addEventListener('pointerup', endReelDrag);
+addEventListener('pointercancel', endReelDrag);
 
 // Fade-up reveal for blocks as they enter the viewport
 // blocks already on screen (reload or a #works link) stay visible instead of blinking out and fading back in
@@ -508,7 +364,7 @@ const drawStrap = () => {
     const left = edge(-20), right = edge(20);
     strapPieces.forEach((piece, i) => {
         piece.setAttribute('d', `M${left[i]}L${left[i + 1]}L${right[i + 1]}L${right[i]}Z`);
-        const color = `hsl(235 8% ${(5 + 6 * Math.abs(spots[i].face)).toFixed(1)}%)`;
+        const color = `hsl(165 8% ${(5 + 6 * Math.abs(spots[i].face)).toFixed(1)}%)`;
         piece.setAttribute('fill', color);
         piece.setAttribute('stroke', color); // closes the hairline gaps between pieces
     });
@@ -708,7 +564,7 @@ if (reduce) motionToggle.remove(); // nothing moves by itself there
 motionToggle.addEventListener('click', () => {
     motionPaused = !motionPaused;
     motionToggle.textContent = motionPaused ? 'Lanjutkan animasi' : 'Jeda animasi';
-    pauseHero?.(motionPaused);
+    pauseSprite?.(motionPaused);
     menuToggle.focus({ preventScroll: true }); // the menu closes and takes the focused button with it
     wake();
 });
