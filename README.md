@@ -8,10 +8,10 @@ Situs portofolio Naufal Rashendria Syairianto, mahasiswa Politeknik Elektronika 
 
 | Proyek | Teknologi | Keterangan |
 | --- | --- | --- |
-| [MyLaundry](https://github.com/naufalrashendria/MyLaundry) | Laravel, Tailwind | Aplikasi laundry dengan tiga peran: admin, karyawan, dan pelanggan |
+| [TangkisKu](public/images/projects/tangkisku.webp) | Laravel, Midtrans, SQLite | Sistem sewa lapangan badminton dengan pembayaran online, e-tiket QR, dan dashboard pengelola (hanya gambar) |
 | [POS Naufal App](https://github.com/naufalrashendria/projek-aplikasi) | Python, Kivy, Firebase | Kasir Android dengan stok produk, scan barcode, dan cetak struk |
 | [Flex Mansion](public/images/projects/flexmansion.webp) | Aplikasi web internal | Sistem pengelolaan toko, HR, dan keuangan perusahaan (hanya gambar) |
-| Portofolio ini | Laravel, Tailwind, WebGL | Situs satu halaman dengan foto yang digambar ulang dari partikel WebGL |
+| Portofolio ini | Laravel, Tailwind, JavaScript | Situs satu halaman bertema gelap dengan kartu ID yang bisa diayun |
 
 ## Teknologi situs ini
 
@@ -32,6 +32,10 @@ php artisan serve
 ```
 
 Buka http://localhost:8000. `composer setup` memasang dependensi, membuat `.env` dan database SQLite, lalu mem-build aset.
+
+Pesan dari form kontak dikirim lewat email. Bawaannya (`MAIL_MAILER=log`) pesan hanya ditulis ke `storage/logs/laravel.log`; isi pengaturan `MAIL_*` di `.env` dengan akun SMTP supaya benar-benar terkirim.
+
+Komentar pengunjung langsung tampil dan disimpan di database. Hapus yang tidak pantas dengan `php artisan comment:delete`.
 
 Isi halaman (data diri, proyek, pengalaman, skill) ada di bagian atas `resources/views/welcome.blade.php`.
 

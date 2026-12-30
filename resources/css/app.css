@@ -2,22 +2,37 @@
 
 
 
-:root { --bg: #0e0f0c; --fg: #ecece4; --accent: #c9ec22; color-scheme: dark; }
-body { background: var(--bg); color: var(--fg); font-family: 'Bricolage Grotesque', system-ui, sans-serif; overflow-x: hidden; }
-.portrait-particles { position: absolute; pointer-events: none; } /* size and offset set in app.js */
-/* Photo stays in the DOM for alt text and sampling; particles replace it visually once drawn */
-#portrait.has-particles .portrait-image { opacity: 0; }
+:root { --bg: #070a0a; --fg: #eff6f4; --accent: #14e0b8; --accent-2: #8fe3d2; --mint: linear-gradient(100deg, #17c9a6, #3df0cb 55%, #12b595); color-scheme: dark; }
+/* Faint mint glows down the whole page, placed in % of its height. Painted once and never animated,
+   so they cost nothing while scrolling; the grain on top hides the steps that dark gradients show */
+body {
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(max(52vw, 34rem) 40rem at 92% 20%, #0f9d822e, #0f9d8214 38%, #0f9d8200 72%),
+        radial-gradient(max(48vw, 32rem) 42rem at 4% 40%, #0f9d8224, #0f9d8210 38%, #0f9d8200 72%),
+        radial-gradient(max(46vw, 30rem) 38rem at 94% 58%, #0f9d8226, #0f9d8211 38%, #0f9d8200 72%),
+        radial-gradient(max(50vw, 32rem) 42rem at 8% 76%, #0f9d8226, #0f9d8211 38%, #0f9d8200 72%),
+        radial-gradient(max(48vw, 32rem) 40rem at 92% 92%, #0f9d8224, #0f9d8210 38%, #0f9d8200 72%),
+        var(--bg);
+    color: var(--fg); font-family: 'Bricolage Grotesque', system-ui, sans-serif; overflow-x: hidden; }
 ::selection { background: var(--accent); color: var(--bg); }
-.project-showcase { background: #151611; color: var(--fg); }
+/* section titles run from mint to a paler one, one step per letter: a gradient clipped to text breaks on letters that move */
+h2 > span > .letters > .letter { color: color-mix(in oklab, var(--accent-2) calc(var(--i) * 9%), var(--accent)); }
 .micro-label { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-.micro-label { color: var(--accent); }
+.micro-label { color: var(--accent-2); }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 4px; }
 /* sections take focus after an anchor jump (keyboard continues from there) but need no ring */
 section[tabindex="-1"]:focus { outline: none; }
 /* keeps section labels clear of the fixed nav, for native hash jumps and Lenis glides alike */
 section[id] { scroll-margin-top: 72px; }
-#hero-ribbon canvas { animation: fadeIn 1.2s ease-out both; } /* mounts after load, over the CSS glow */
+#education, #experience { scroll-margin-top: 120px; } /* no padding of their own above the title */
+/* hero: a mint glow behind the name and a tilted grid on the right that fades out at its edges */
+#hero-background { background: radial-gradient(ellipse 60% 75% at 48% 18%, #0f9d8247, #0f9d821c 45%, transparent 75%), var(--bg); }
+#hero-background::before { content: ''; position: absolute; inset: -20% -15% -20% 35%; rotate: 12deg; background: linear-gradient(#8fe3d21f 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, #8fe3d21f 1px, transparent 1px) 0 0 / 56px 56px; mask: radial-gradient(closest-side, #000 35%, transparent); }
 @keyframes fadeIn { from { opacity: 0; } }
+/* screen: the sprite's black background disappears, so the glow and grid show around it and through the glass */
+#hero-sprite { mix-blend-mode: screen; }
+#hero-sprite > div { animation: fadeIn 1.2s ease-out both; }
 
 /* hidden only once app.js runs (.js-reveal), so a failed script never leaves sections invisible */
 .js-reveal [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1), background-color .4s ease-out; transition-delay: var(--d, 0s), var(--d, 0s), 0s; }
@@ -27,48 +42,140 @@ section[id] { scroll-margin-top: 72px; }
 .letters { display: inline-block; white-space: nowrap; clip-path: inset(-.1em -.1em -.2em); } /* room for descenders */
 .letter { display: inline-block; transition: transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i) * .03s); }
 .js-reveal [data-reveal="letters"]:not(.in) .letter { transform: translateY(135%); }
-.hero-in { animation: heroIn 1.4s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0s); }
+/* hero name: letters near the mouse rise and take on colour, mint at the start of the name to a paler one at the end. --near: 0 to 1, from app.js.
+   translate, not transform: that one belongs to the reveal, with its delay per letter */
+#hero-name .letters { clip-path: inset(-.4em -.1em -.2em); } /* room to rise */
+#hero-name .letter {
+    translate: 0 calc(var(--near, 0) * -.13em);
+    color: color-mix(in oklab, color-mix(in oklab, var(--accent-2) calc(var(--i) * 6.6%), var(--accent)) calc(var(--near, 0) * 100%), var(--rest, var(--fg)));
+    transition: transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i) * .03s), translate .45s cubic-bezier(.16,1,.3,1), color .45s;
+}
+/* second line: outlined, near the mouse the letters fill up. The dark fill lies over the stroke, which hides the lines
+   where the font's shapes overlap */
+.hero-outline { --rest: var(--bg); -webkit-text-stroke: .026em var(--fg); paint-order: stroke fill; }
+/* raised buttons: the edge below is a shadow, a press pushes them down onto it */
+.hero-button { display: inline-flex; min-height: 52px; align-items: center; gap: 12px; border-radius: 14px; padding: 0 22px; background: var(--mint); color: var(--bg); font-weight: 700; box-shadow: inset 0 1px #ffffff80, 0 5px #0a6b59, 0 12px 28px #14e0b840; transition: translate .2s, box-shadow .2s; }
+@media (width < 48rem) { .hero-button { gap: 8px; padding: 0 14px; font-size: 15px; } } /* both on one line */
+.hero-button.quiet { background: #0d1413e6; color: var(--fg); box-shadow: inset 0 0 0 1px #8fe3d259, 0 5px #12302a; }
+.hero-button:hover { translate: 0 -2px; }
+.hero-button:active { translate: 0 4px; box-shadow: inset 0 1px #ffffff80, 0 1px #0a6b59; }
+.hero-button.quiet:active { box-shadow: inset 0 0 0 1px #8fe3d259, 0 1px #12302a; }
+.hero-in { animation: heroIn 1.4s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--d, 0s) + var(--lift, 0s)); }
 @keyframes heroIn { from { opacity: 0; transform: translateY(60px); } }
 @media (prefers-reduced-motion: reduce) { .hero-in { animation: none; } } /* app.js skips .js-reveal there */
-/* scroll-linked, no JS; browsers without scroll timelines show the full text and a still title */
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .manifesto { view-timeline: --manifesto; }
-        .manifesto > span { animation: wordLight linear both; animation-timeline: --manifesto; animation-range: cover calc(20% + var(--p) * 28%) cover calc(26% + var(--p) * 28%); }
-        .title-track { animation: titleSlide linear both; animation-timeline: view(); }
-    }
+/* Opening curtain (.intro is set in the page's head): the logo's dot grows over the screen, then a hole opens from its middle.
+   CSS alone opens it, so a failed script never leaves it closed; the hero waits for --lift, the moment the hole opens,
+   and app.js lets a click, scroll or key skip to it */
+.intro { --lift: .65s; }
+#intro { display: none; }
+@property --hole { syntax: '<percentage>'; inherits: false; initial-value: -1%; } /* registered, so it can animate */
+.intro #intro { position: fixed; inset: 0; z-index: 9996; display: grid; place-content: center; overflow: hidden; background: #0d1413; mask: radial-gradient(circle, transparent var(--hole), #000 calc(var(--hole) + .3%)); animation: introOpen .45s cubic-bezier(.3,.5,.3,1) var(--lift) both; }
+.intro-dot { width: 142vmax; height: 142vmax; border-radius: 9999px; background: var(--accent); animation: introDot var(--lift) both; } /* 142: reaches the corners of a square screen */
+@keyframes introOpen { to { --hole: 100%; visibility: hidden; } }
+@keyframes introDot {
+    from { transform: scale(0); animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
+    35%, 45% { transform: scale(.016); animation-timing-function: cubic-bezier(.6,0,.8,.5); }
 }
-@keyframes wordLight { from { opacity: .2; } }
-@keyframes titleSlide { to { transform: translateX(calc(-100% / 6)); } }
+/* "Tentang": round photo with uneven rings behind it. A soft circle around the mouse uncovers the same photo in night light */
+.about-photo { position: relative; width: min(76%, 27rem); aspect-ratio: 1; margin-inline: auto; }
+.about-photo::before, .about-photo::after { content: ''; position: absolute; border: 1px dashed #8fe3d280; border-radius: 46% 54% 58% 42% / 44% 48% 52% 56%; transition: rotate 1.2s cubic-bezier(.16,1,.3,1); }
+.about-photo::before { inset: -5% -11%; background: #14b89a1f; box-shadow: 0 0 0 clamp(16px, 2.4vw, 34px) #14b89a12; rotate: 18deg; }
+.about-photo::after { left: -9%; top: -4%; width: 13%; height: 13%; border: solid var(--accent); border-width: 1px 0 0 1px; border-radius: 0; rotate: -9deg; }
+.about-photo:hover::before { rotate: 48deg; }
+.about-frame { container-type: inline-size; position: absolute; inset: 0; z-index: 1; overflow: hidden; border: 1px solid #8fe3d299; border-radius: 9999px; background: radial-gradient(circle at 24% 26%, #c9fff2, #14e0b866 16%, transparent 40%), linear-gradient(150deg, #14594c, #081412 75%); box-shadow: 0 0 70px #14e0b840; }
+.about-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #070a0a99, transparent 38%); mix-blend-mode: multiply; }
+/* placed exactly where the night photo has it, so both match up at the edge of the circle */
+.about-frame img { position: absolute; left: .21%; top: 8.33%; width: 98.96%; max-width: none; height: auto; filter: brightness(1.04); }
+/* --mx and --my: the mouse, from app.js */
+.about-frame .about-night { inset: 0; z-index: 1; width: 100%; height: 100%; filter: none; opacity: 0; transition: opacity .35s; mask: radial-gradient(circle 60cqw at var(--mx, 50%) var(--my, 50%), #000 72%, transparent); }
+.about-frame .about-night.on { opacity: 1; }
+.about-tag { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; border: 1px solid #8fe3d24d; border-radius: 10px; background: #0d1413f2; padding: 10px 14px; font: 500 11px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .06em; white-space: nowrap; transition: translate .6s cubic-bezier(.16,1,.3,1), rotate .6s cubic-bezier(.16,1,.3,1); }
+.about-frame + .about-tag { right: -11%; top: 8%; rotate: 4deg; text-transform: uppercase; }
+@media (width < 64rem) { .about-frame + .about-tag { top: -5%; } } /* clear of the hair on the smaller photo */
+.about-tag:last-child { left: -12%; bottom: 5%; rotate: -6deg; }
+.about-photo:hover .about-frame + .about-tag { translate: 8px -4px; rotate: 1deg; }
+.about-photo:hover .about-tag:last-child { translate: -6px 4px; rotate: -3deg; }
+@media (prefers-reduced-motion: reduce) { .about-photo::before, .about-frame .about-night, .about-tag { transition: none; } }
+/* "Proyek pilihan": a pen stroke under the second word, drawn once the letters are up */
+.works-stroke { position: absolute; left: 0; top: 98%; width: 100%; height: .2em; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.works-stroke path { stroke-dasharray: 1; transition: stroke-dashoffset 1s cubic-bezier(.65,0,.35,1) .7s; }
+.js-reveal [data-reveal]:not(.in) .works-stroke path { stroke-dashoffset: 1; }
+/* Project carousel: the cards lie on top of each other, app.js places them. --w: a card's width, small enough that picture and text fit the screen height */
+.work-cover { aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px; background: #0d1413; box-shadow: 0 0 0 1px #eff6f440, 0 24px 90px -20px var(--tint); }
+.work-text { padding: 20px 4px 0; text-align: center; }
+.reel-ready { --w: 80vw; --cover: calc(var(--w) * .75); display: grid; grid-template-columns: var(--w); justify-content: center; gap: 0; perspective: 1400px; perspective-origin: 50% calc(var(--cover) / 2); cursor: grab; user-select: none; touch-action: pan-y; } /* pan-y: a vertical swipe still scrolls the page */
+.reel-ready > li { grid-area: 1 / 1; transform-origin: 50% calc(var(--cover) / 2); }
+.reel-ready a:focus-visible { outline: none; }
+.reel-ready a:focus-visible .work-cover { outline: 2px solid var(--fg); outline-offset: 4px; }
+#reel-nav:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 28px; }
+#reel-nav button { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid #eff6f466; border-radius: 9999px; background: #0d1413e6; font-size: 20px; transition: background-color .3s, color .3s; }
+#reel-nav button:hover { background: var(--accent); color: var(--bg); }
+@media (width >= 48rem) {
+    .work-cover { aspect-ratio: 16 / 10; }
+    .reel-ready { --w: clamp(26rem, (100svh - 395px) * 1.6, min(46rem, 64vw)); --cover: calc(var(--w) * .625); }
+}
 
 
+/* Glyph Burst cursor (glyph-cursor.jsx) */
+#cursor { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+/* .js-cursor is there only while it follows the mouse, so a failed script never hides the system cursor */
+.js-cursor body, .js-cursor body * { cursor: none; }
+html:not(.js-cursor) #cursor { visibility: hidden; }
 
-#cursor-dot, #cursor-halo, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; border-radius: 9999px; mix-blend-mode: difference; will-change: transform; }
-#cursor-dot { width: 6px; height: 6px; background: var(--accent); z-index: 9999; }
-#cursor-halo { width: 44px; height: 44px; border: 1px solid var(--accent); background: #c9ec221f; z-index: 9998; opacity: 0; }
-.cursor-ring { border: 1px solid var(--accent); z-index: 9997; width: 10px; height: 10px; margin: -5px 0 0 -5px; animation: ring .9s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0s); }
-@keyframes ring { from { transform: scale(.2); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
-/* Custom cursor only when JS enabled it (.js-cursor), so a failed script never hides the system cursor */
-@media (pointer: fine) { .js-cursor body, .js-cursor a, .js-cursor button, .js-cursor [data-hover] { cursor: none; } }
-html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: none; }
-@media (pointer: coarse) { #cursor-dot, #cursor-halo, .cursor-ring { display: none; } }
-
-/* "My Skills": two rows of pills drift in opposite directions and pause on hover; reduced motion gets one still, wrapping copy */
+/* "My Skills": discs on two crossing orbits, moved by app.js; the one in front is lit and named in the middle */
 .skill-icon { width: 1em; height: 1em; flex-shrink: 0; background: currentColor; mask: var(--icon) center / contain no-repeat; }
-@media (prefers-reduced-motion: no-preference) {
-    .skill-set { flex-shrink: 0; animation: skillSlide 36s linear infinite; }
-    .skill-row:nth-child(even) .skill-set { animation-direction: reverse; }
-    .skill-row:hover .skill-set { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .skill-set { flex-wrap: wrap; justify-content: center; width: 100%; padding-inline: 24px; }
-    .skill-set[aria-hidden] { display: none; }
-}
-@keyframes skillSlide { to { transform: translateX(-100%); } }
+.orbit-disc { display: grid; width: 52px; height: 52px; place-items: center; border-radius: 9999px; border: 1px solid #8fe3d266; background: #0f1c1a; font-size: 23px; transition: background-color .4s, color .4s, border-color .4s, box-shadow .4s; }
+@media (width >= 48rem) { .orbit-disc { width: 88px; height: 88px; font-size: 38px; } }
+.orbit-item button:hover .orbit-disc { border-color: var(--accent); }
+.orbit-ready { height: 410px; cursor: grab; user-select: none; touch-action: pan-y; } /* pan-y: a vertical swipe still scrolls the page */
+@media (width >= 48rem) { .orbit-ready { height: 580px; } }
+.orbit-ready .orbit-lines { display: block; }
+.orbit-ready .orbit-center { position: absolute; left: 50%; top: 50%; z-index: 10; display: block; width: max-content; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+.orbit-ready .orbit-item { position: absolute; left: 50%; top: 50%; }
+.orbit-ready .orbit-item button { transform: translate(-50%, -50%); }
+.orbit-ready .orbit-label { position: absolute; top: calc(100% + 8px); white-space: nowrap; }
+@media (width < 64rem) { .orbit-ready .orbit-label { top: calc(100% + 2px); font-size: 11px; line-height: 1.2; } }
+.orbit-item.active .orbit-disc { border-color: var(--accent); background: var(--accent); color: var(--bg); box-shadow: 0 0 40px #14e0b859; }
 
-/* "Kontak": ID card on a strap; sizes match STRAP and CARD in app.js */
+/* "Hubungi Saya" */
+.contact-card { border: 1px solid #eff6f426; border-radius: 24px; background: linear-gradient(160deg, #12302acc, #0a100fd9 60%); padding: 32px 24px; }
+@media (width >= 40rem) { .contact-card { padding: 40px; } }
+.contact-title { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #eff6f426; padding-bottom: 24px; font-size: 20px; font-weight: 700; }
+.contact-title > span:first-child { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 12px; background: #8fe3d21f; color: var(--accent-2); }
+.contact-notice { border: 1px solid; border-radius: 12px; padding: 12px 16px; }
+.contact-button { display: flex; min-height: 56px; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--mint); color: var(--bg); font-weight: 700; transition: background-color .3s; }
+.contact-button:hover { background: var(--fg); }
+.contact-button.quiet { border: 1px solid #eff6f4a6; } /* the comment form: the message form is the one that matters more */
+.contact-button.quiet:not(:hover) { background: none; color: var(--fg); }
+.contact-button:disabled { opacity: .65; }
+.comment-list { scrollbar-width: thin; scrollbar-color: #8fe3d28c transparent; }
+.line-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@layer components { .contact-field { display: block; width: 100%; border: 1px solid #eff6f466; border-radius: 12px; background: #070a0a99; padding: 16px; transition: border-color .2s; } } /* a layer, so pl-12 can make room for an icon */
+.contact-field::placeholder { color: #eff6f4a6; }
+.contact-field:focus { border-color: var(--accent); }
+.contact-field[aria-invalid] { border-color: #ff7d7d; }
+
+/* Hero ID card on a strap; sizes match STRAP and CARD in app.js. Scaled as a whole to fit the screen height */
+#lanyard { position: absolute; left: calc(50% - 150px); top: -55px; width: 300px; height: 634px; transform: scale(.7); transform-origin: top; }
+@media (min-height: 860px) { #lanyard { transform: scale(.8); } }
+/* short phone screens: a smaller card, so both hero buttons fit on the first screen */
+@media (width < 48rem) and (height < 760px) { #top { min-height: 690px; } #lanyard { transform: scale(.6); } }
+@media (width < 360px) and (height < 760px) { #lanyard { transform: scale(.45); } }
+@media (width >= 48rem) { #lanyard { left: auto; right: 40px; top: -30px; transform: scale(.8); } }
+@media (width >= 64rem) { #lanyard { transform: scale(.9); } }
+@media (width >= 64rem) and (min-height: 700px) { #lanyard { transform: none; } }
+@media (width >= 64rem) and (min-height: 840px) { #lanyard { right: 80px; transform: scale(1.2); } }
 .lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
-.lanyard-card { position: absolute; left: calc(50% - 125px); top: 160px; width: 250px; height: 390px; transform-origin: top; cursor: grab; user-select: none; touch-action: none; } /* none: a finger can pull it down too; the page scrolls from beside the card */
+.lanyard-card { position: absolute; left: 0; top: 190px; width: 300px; height: 444px; transform-origin: top; pointer-events: auto; cursor: grab; user-select: none; touch-action: pan-y; perspective: 1000px; } /* pan-y: it covers most of a phone's first screen, so a vertical swipe must still scroll */
+.lanyard-flip { transform-style: preserve-3d; } /* turned by app.js, together with the strap */
+.lanyard-clip { position: absolute; left: 50%; top: -41px; z-index: 2; width: 60px; height: 66px; margin-left: -30px; overflow: visible; }
+.clamp-glint { transform: translateX(calc(var(--tilt, 0) * 45px)); } /* slides over the clamp as the card turns, like the shine on the plastic */
+.lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #eff6f440; padding: 10px; background: #1d2322; backface-visibility: hidden; } /* the plastic holder */
+.lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #eff6f459; background: radial-gradient(circle at 50% 60%, #28302e, #0c0f0f 70%); color: var(--fg); }
+.lanyard-face::before { content: ''; position: absolute; left: 50%; top: 14px; z-index: 1; width: 60px; height: 13px; margin-left: -30px; border-radius: 9999px; background: linear-gradient(#000 55%, #262b2a); box-shadow: inset 0 3px 3px #000, 0 0 0 1px #0009, 0 1.5px 0 1px #eff6f459; } /* slot for the ring: dark under its top edge, light on the bottom one */
+.lanyard-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, transparent 41%, #ffffff1f 47%, #ffffff0a 53%, transparent 53.5%) calc(50% + var(--tilt, 0) * 90%) 0 / 200% 100%, rgb(0 0 0 / calc(max(var(--tilt, 0), -1 * var(--tilt, 0)) * .5)); } /* shine on the plastic: slides as the card turns, which also gets darker */
+.lanyard-outline { color: #141817; -webkit-text-stroke: 2px var(--fg); paint-order: stroke fill; letter-spacing: .04em; }
+.lanyard-back { transform: rotateY(180deg); }
 
 /* Menu: the panel grows out of the toggle button (clip-path starts as the button's outline), links tip up one by one */
 #menu-panel { scrollbar-width: none; visibility: hidden; clip-path: inset(10px 10px calc(100% - 50px) calc(100% - 110px) round 25px); transition: clip-path .75s cubic-bezier(.76,0,.24,1) .15s, visibility 0s .9s; }
@@ -82,33 +189,33 @@ html:not(.js-cursor) :is(#cursor-dot, #cursor-halo, .cursor-ring) { display: non
 @media (hover: hover) { #menu-toggle:hover .menu-slider > span::before { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #menu-panel, .menu-link, #menu.open .menu-link, .menu-slider, .menu-slider > span::before { transition: none; } }
 
-/* Hero: the name runs across the photo and the two roles take turns; reduced motion gets a still name and both roles */
-.role + .role { margin-top: 20px; }
-@media (prefers-reduced-motion: no-preference) {
-    .name-track { animation: nameSlide 40s linear infinite; }
-    .roles { display: grid; }
-    .role { grid-area: 1 / 1; animation: roleTurn 8s infinite both; }
-    .role + .role { margin-top: 0; animation-delay: 4s; }
-}
-@keyframes nameSlide { to { transform: translateX(-50%); } }
-@keyframes roleTurn { 0% { opacity: 0; transform: translateY(16px); } 6%, 46% { opacity: 1; transform: none; } 52%, 100% { opacity: 0; transform: translateY(-16px); } }
-
-/* Solid strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the ribbon uncut there */
-.site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, var(--bg) 68%, transparent); }
+/* Frosted strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the background uncut there */
+.site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #070a0ae0; backdrop-filter: blur(16px); mask: linear-gradient(#000 68%, transparent); }
 @supports (animation-timeline: scroll()) {
     .site-header::before { animation: fadeIn linear both; animation-timeline: scroll(); animation-range: 40svh 85svh; }
 }
 
-/* "Proyek": hover panel and countdown ring, moved by app.js; the strip slides to the hovered project */
+/* "Proyek": a round "Lihat" pointer over the covers, moved by app.js */
 #project-preview { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
-.preview-panel, .preview-ring { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(0); transition: transform .4s cubic-bezier(.32,0,.67,0); }
-.previewing :is(.preview-panel, .preview-ring) { transform: translate(-50%, -50%); transition: transform .45s cubic-bezier(.16,1,.3,1); }
-.preview-panel { width: 380px; height: 320px; overflow: hidden; border-radius: 24px; }
-.preview-strip { height: 100%; transform: translateY(calc(var(--index, 0) * -100%)); transition: transform .5s cubic-bezier(.76,0,.24,1); }
+.preview-ring { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(0); transition: transform .4s cubic-bezier(.32,0,.67,0); }
+.previewing .preview-ring { transform: translate(-50%, -50%); transition: transform .45s cubic-bezier(.16,1,.3,1); }
 .preview-ring { display: grid; width: 80px; height: 80px; place-items: center; border-radius: 9999px; background: var(--accent); color: var(--bg); }
-.previewing :is(#cursor-dot, #cursor-halo) { visibility: hidden; } /* the ring is the cursor; the dot would cover the number */
+.previewing #cursor { visibility: hidden; } /* the ring is the cursor; the arrow would cover its text */
 /* the dialog sits in the top layer, above the custom cursor, so it gets the system cursor back */
 .js-cursor dialog, .js-cursor dialog * { cursor: auto; }
+html:has(dialog[open]) #cursor { visibility: hidden; }
 .js-cursor dialog :is(a, button) { cursor: pointer; }
-html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
-@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: heroIn .5s cubic-bezier(.16,1,.3,1); } }
+html { scrollbar-gutter: stable; } /* always on: switched on with the dialog, the page jumps sideways during the transition */
+html:has(dialog[open]) { overflow: hidden; }
+/* the cover grows into the dialog's image (morph in app.js); browsers without view transitions slide the dialog in */
+#detail-image { view-transition-name: project-image; }
+#project-detail form button { view-transition-name: detail-close; } /* its own layer, or the growing image covers it */
+#project-preview { view-transition-name: project-preview; } /* same: it keeps shrinking on top of the image */
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+::view-transition-image-pair(project-image) { overflow: clip; border-radius: 24px; }
+::view-transition-old(project-image), ::view-transition-new(project-image) { height: 100%; object-fit: cover; object-position: left; animation-duration: .18s; } /* a short fade: the two crops differ */
+::view-transition-old(project-preview) { display: none; }
+::view-transition-new(project-preview) { animation: none; }
+@supports not (view-transition-name: none) {
+    @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: heroIn .5s cubic-bezier(.16,1,.3,1); } }
+}

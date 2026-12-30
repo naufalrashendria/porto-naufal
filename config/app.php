@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // shown on the page; messages from the contact form go here
+    'contact_email' => 'naufalrashendria@gmail.com',
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
