@@ -142,7 +142,7 @@
         <div id="hero-background" aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
         <div class="relative mx-auto w-full max-w-7xl px-6 pb-10 md:px-10 md:pb-0 md:pt-20">
             {{-- Originkit Cobalt Sprite (React) is mounted here by app.js: right of the name on phones, below the card on tablets, between text and card on desktops --}}
-            <div id="hero-sprite" aria-hidden="true" class="absolute right-3 -top-10 size-28 md:bottom-0 md:right-18 md:top-auto md:size-44 lg:left-122 lg:right-90 lg:h-75 lg:w-auto xl:right-102"></div>
+            <div id="hero-sprite" aria-hidden="true" class="absolute z-1 touch-manipulation select-none right-3 -top-10 size-28 md:bottom-0 md:right-18 md:top-auto md:size-44 lg:left-122 lg:right-90 lg:h-75 lg:w-auto xl:right-102"></div>
             <p class="hero-in micro-label flex items-center gap-2.5 py-1 normal-case! tracking-[.2em]!" style="--d:.1s"><span aria-hidden="true" class="size-2 rounded-full bg-(--accent) shadow-[0_0_12px_2px_var(--accent)]"></span>halo, saya</p>
             <h1 id="hero-name" data-reveal="letters" class="mt-3 text-[13.4vw] font-extrabold leading-[.94] tracking-[-.02em] md:mt-4 md:text-[7.5vw] lg:text-[min(8vw,124px)]">
                 <span class="sr-only">Naufal Rashendria Syairianto</span>

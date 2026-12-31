@@ -149,6 +149,7 @@ uniform float uBallR;
 uniform mat3  uRot;      // sprite local -> view
 uniform vec4  uEye;      // half gap, half segment length, half width (rad), openness
 uniform float uFace;
+uniform vec3  uMood;     // happy 0-1, cos and sin of the dizzy eye turn
 uniform vec3  uBall;
 uniform vec3  uEyeCol;
 uniform vec3  uBg;
@@ -268,7 +269,10 @@ vec4 pill(vec2 q, float px) {
     float open = max(uEye.w, 0.12);
     float hl = uEye.y * open;
     float hw = uEye.z * mix(0.7, 1.0, open);
-    vec2 a = vec2(q.x, max(abs(q.y) - hl, 0.0) * sign(q.y));
+    // happy: the closed eye widens into an arch
+    float wide = uEye.y * 0.62 * uMood.x;
+    q.y += q.x * q.x * 4.5 * uMood.x - wide * 0.35;
+    vec2 a = vec2(max(abs(q.x) - wide, 0.0) * sign(q.x), max(abs(q.y) - hl, 0.0) * sign(q.y));
     // a closing pill squashes into a flat dash, not a shrinking one
     a.y /= mix(0.45, 1.0, open);
     float dd = length(a);
@@ -293,7 +297,10 @@ vec3 shadeBall(vec3 P, vec3 rd, float px) {
         float pa = px / uBallR * 1.2;
         float side = lon < 0.0 ? -1.0 : 1.0;
         vec2 q = vec2((lon - side * uEye.x) * cl, lat);
-        vec4 e = pill(q, pa);
+        // dizzy: the eyes spin in opposite directions
+        mat2 turn = mat2(uMood.y, -side * uMood.z, side * uMood.z, uMood.y);
+        vec4 e = pill(turn * q, pa);
+        e.yz = e.yz * turn;
         if (e.x > 0.0) {
             // east and north on the sphere, in local space
             vec3 tu = vec3(cos(lon), 0.0, -sin(lon));
@@ -583,6 +590,18 @@ const DEG = Math.PI / 180
 /** Capsule diameter at Scale 100, as a share of the frame's shorter side - measured off the reference (766px in 1080). */
 const FIT = 0.709
 const DPR_CAP = 2
+/* changed from the Originkit original: a click makes the sprite happy and hop in its capsule, DIZZY_CLICKS quick ones make it dizzy */
+const HAPPY_S = 0.8
+const HOP_S = 0.75
+const DIZZY_S = 2.4
+const DIZZY_CLICKS = 4
+const QUICK_CLICK_MS = 600
+/** Height of the hop in capsule radii: one jump and a small second bounce. */
+const hopHeight = (t: number) => {
+    const first = HOP_S * 0.6
+    const [u, height] = t < first ? [t / first, 0.2] : [(t - first) / (HOP_S - first), 0.06]
+    return 4 * u * (1 - u) * height
+}
 /** Most device px drawn across the capsule's diameter, whatever the screen. */
 const CAPSULE_PX = 1600
 
@@ -669,6 +688,11 @@ export default function MarbleSprite({
         let leanY = 0
         let open = 1
         let squint = 0
+        let happyFor = 0 // seconds left
+        let hopT = -1 // seconds in, -1: not running
+        let dizzyT = -1
+        let clicks = 0
+        let lastClick = -1e9
         let nextBlink = 1.6
         let blinkT = -1
         let doubleBlink = false
@@ -737,7 +761,7 @@ export default function MarbleSprite({
             uni = {}
             for (const n of [
                 "uCenter", "uRadius", "uSeamN", "uSeamD", "uRi", "uLip", "uBallC", "uBallR", "uRot",
-                "uEye", "uFace", "uBall", "uEyeCol", "uBg", "uFrost", "uGloss", "uGlow", "uGrain",
+                "uEye", "uFace", "uMood", "uBall", "uEyeCol", "uBg", "uFrost", "uGloss", "uGlow", "uGrain",
                 "uLight", "uDpr", "uTime",
             ])
                 uni[n] = gl.getUniformLocation(prog, n)
@@ -821,6 +845,16 @@ export default function MarbleSprite({
                 lx += Math.sin(clock * 0.53) * 3 * DEG * fl
                 ly += Math.sin(clock * 0.41 + 0.7) * 2 * DEG * fl
             }
+            if (still || p.float <= 0) hopT = dizzyT = -1 // animation paused: only the happy eyes remain
+            if (hopT >= 0 && (hopT += dt) >= HOP_S) hopT = -1
+            if (dizzyT >= 0 && (dizzyT += dt) >= DIZZY_S) dizzyT = -1
+            if (happyFor > 0) happyFor -= dt
+            if (dizzyT >= 0) {
+                // the look goes round in shrinking circles
+                const u = dizzyT / DIZZY_S
+                tx = Math.cos(u * 6 * Math.PI) * (1 - u) * a.maxTurn * DEG
+                ty = Math.sin(u * 6 * Math.PI) * (1 - u) * a.maxTurn * DEG
+            }
             const y0 = yaw, p0 = pitch, lx0 = leanX, ly0 = leanY
             const k = 1 - Math.exp(-dt / Math.max(0.005, a.followMs / 1000))
             yaw += (tx - yaw) * k
@@ -849,8 +883,8 @@ export default function MarbleSprite({
                 o = u < 0.4 ? 1 - u / 0.4 : Math.min(1, (u - 0.4) / 0.6)
                 if (u >= 1) blinkT = -1
             }
-            // a press is a happy squint, held while the button is down
-            const sq = pointer.down ? 1 : 0
+            // a press is a happy squint, held while the button is down and a moment after a click
+            const sq = dizzyT < 0 && (pointer.down || happyFor > 0) ? 1 : 0
             squint += (sq - squint) * (1 - Math.exp(-dt / 0.06))
             open = Math.min(o, 1 - squint * 0.8)
 
@@ -860,7 +894,7 @@ export default function MarbleSprite({
             // quarter pixel of rest there is nothing left to draw.
             const turn = Math.abs(yaw - y0) + Math.abs(pitch - p0) + Math.abs(leanX - lx0) + Math.abs(leanY - ly0)
             const speed = (turn / Math.max(dt, 1e-3)) * radius
-            if (speed > 12 || blinkT >= 0 || Math.abs(sq - squint) > 1e-3 || now - pointer.lastMove < 300)
+            if (speed > 12 || blinkT >= 0 || hopT >= 0 || dizzyT >= 0 || Math.abs(sq - squint) > 1e-3 || now - pointer.lastMove < 300)
                 return "active"
             const rest = (Math.abs(tx - yaw) + Math.abs(ty - pitch) + Math.abs(lx - leanX) + Math.abs(ly - leanY)) * radius
             return fl > 0 || rest > 0.25 ? "idle" : "still"
@@ -910,7 +944,9 @@ export default function MarbleSprite({
             const lip = Math.max(0.3, ri - Math.max(0, a.lip / 100))
             const br = Math.max(0.1, Math.min(ri - 0.02, a.spriteSize / 100))
             // the sprite bobs a touch out of step with the capsule
-            const by = still ? 0 : Math.sin(clock * 0.8 - 0.9) * fl * 0.045
+            const by = (still ? 0 : Math.sin(clock * 0.8 - 0.9) * fl * 0.045) + (hopT >= 0 ? hopHeight(hopT) : 0)
+            // six half turns that slow down: the eyes end upright
+            const eyeTurn = dizzyT >= 0 ? 6 * Math.PI * (1 - (1 - dizzyT / DIZZY_S) ** 2) : 0
 
             gl.uniform2f(uni.uCenter, cx, H - cy)
             gl.uniform1f(uni.uRadius, radius)
@@ -929,6 +965,7 @@ export default function MarbleSprite({
                 open
             )
             gl.uniform1f(uni.uFace, p.face === "eyes" ? 1 : 0)
+            gl.uniform3f(uni.uMood, squint, Math.cos(eyeTurn), Math.sin(eyeTurn))
             const bc = linC(p.spriteColor)
             const ec = linC(a.eyeColor)
             const bg = linC(p.background)
@@ -1046,6 +1083,22 @@ export default function MarbleSprite({
             // a lifted finger ends the hover on touch
             if (e.pointerType === "touch") pointer.active = false
         }
+        // click, not pointerdown: a swipe that starts here only scrolls the page
+        const onClick = () => {
+            if (dizzyT >= 0) return
+            const now = performance.now()
+            clicks = now - lastClick < QUICK_CLICK_MS ? clicks + 1 : 1
+            lastClick = now
+            if (clicks >= DIZZY_CLICKS && !reduceMotion && propsRef.current.float > 0) {
+                clicks = 0
+                happyFor = 0
+                hopT = -1
+                dizzyT = 0
+                return
+            }
+            happyFor = HAPPY_S
+            if (hopT < 0) hopT = 0
+        }
         const onScroll = () => {
             rectDirty = true
         }
@@ -1053,6 +1106,7 @@ export default function MarbleSprite({
         host.addEventListener("pointermove", onRootMove, passive)
         host.addEventListener("pointerleave", onRootLeave, passive)
         host.addEventListener("pointerdown", onDown, passive)
+        host.addEventListener("click", onClick)
         window.addEventListener("pointermove", onWinMove, passive)
         window.addEventListener("pointerout", onWinOut, passive)
         window.addEventListener("pointerup", onUp, passive)
@@ -1117,6 +1171,7 @@ export default function MarbleSprite({
             host.removeEventListener("pointermove", onRootMove)
             host.removeEventListener("pointerleave", onRootLeave)
             host.removeEventListener("pointerdown", onDown)
+            host.removeEventListener("click", onClick)
             window.removeEventListener("pointermove", onWinMove)
             window.removeEventListener("pointerout", onWinOut)
             window.removeEventListener("pointerup", onUp)

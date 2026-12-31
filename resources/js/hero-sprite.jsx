@@ -2,8 +2,9 @@ import { createRoot } from 'react-dom/client';
 import CobaltSprite from './components/originkit/ui/cobalt-sprite';
 
 /**
- * Mounts the Originkit Cobalt Sprite in the hero: a creature in a glass capsule that looks at the mouse. The component
- * stops drawing off screen by itself. Returns a function that freezes (true) or resumes (false) it.
+ * Mounts the Originkit Cobalt Sprite in the hero: a creature in a glass capsule that looks at the mouse, is happy about
+ * a click and gets dizzy from four quick ones. The component stops drawing off screen by itself. Returns a function that
+ * freezes (true) or resumes (false) it.
  */
 export function mountHeroSprite(host, startPaused) {
     const root = createRoot(host);
