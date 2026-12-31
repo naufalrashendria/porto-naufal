@@ -20,8 +20,10 @@ export function mountGlyphCursor(host) {
         />,
     ));
     const canvas = host.querySelector('canvas');
-    return ({ type, clientX, clientY }) => canvas.dispatchEvent(Object.defineProperties(new PointerEvent(type), {
+    const pass = ({ type, clientX, clientY }) => canvas.dispatchEvent(Object.defineProperties(new PointerEvent(type), {
         offsetX: { value: clientX }, // the canvas starts at the window's top left corner
         offsetY: { value: clientY },
     }));
+    pass({ type: 'pointermove', clientX: -9999, clientY: -9999 }); // parked far outside: without a mouse it would play its demo, unseen
+    return pass;
 }

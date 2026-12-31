@@ -131,7 +131,7 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 @media (width >= 48rem) { .orbit-ready { height: 580px; } }
 .orbit-ready .orbit-lines { display: block; }
 .orbit-ready .orbit-center { position: absolute; left: 50%; top: 50%; z-index: 10; display: block; width: max-content; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
-.orbit-ready .orbit-item { position: absolute; left: 50%; top: 50%; }
+.orbit-ready .orbit-item { position: absolute; left: 50%; top: 50%; will-change: transform, opacity; }
 .orbit-ready .orbit-item button { transform: translate(-50%, -50%); }
 .orbit-ready .orbit-label { position: absolute; top: calc(100% + 8px); white-space: nowrap; }
 @media (width < 64rem) { .orbit-ready .orbit-label { top: calc(100% + 2px); font-size: 11px; line-height: 1.2; } }
@@ -166,9 +166,13 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 @media (width >= 64rem) and (min-height: 700px) { #lanyard { transform: none; } }
 @media (width >= 64rem) and (min-height: 840px) { #lanyard { right: 80px; transform: scale(1.2); } }
 .lanyard-strap { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; fill: none; pointer-events: none; }
+.lanyard-strap text { text-rendering: geometricPrecision; } /* otherwise every move of a letter lays its text out again, the slowest part of a swing on a phone */
 .lanyard-card { position: absolute; left: 0; top: 190px; width: 300px; height: 444px; transform-origin: top; pointer-events: auto; cursor: grab; user-select: none; touch-action: pan-y; perspective: 1000px; } /* pan-y: it covers most of a phone's first screen, so a vertical swipe must still scroll */
 .lanyard-flip { transform-style: preserve-3d; } /* turned by app.js, together with the strap */
 .lanyard-clip { position: absolute; left: 50%; top: -41px; z-index: 2; width: 60px; height: 66px; margin-left: -30px; overflow: visible; }
+/* --tilt: -1 to 1, set on a face by app.js. Not inherited, only passed on to the parts that use it: inherited, every frame of a turn restyles the whole card */
+@property --tilt { syntax: '<number>'; inherits: false; initial-value: 0; }
+.lanyard-face::after, .lanyard-clip, .lanyard-clip use, #lanyard-clip, #lanyard-clip > g, .clamp-glint { --tilt: inherit; }
 .clamp-glint { transform: translateX(calc(var(--tilt, 0) * 45px)); } /* slides over the clamp as the card turns, like the shine on the plastic */
 .lanyard-face { position: absolute; inset: 0; border-radius: 26px; border: 1px solid #eff6f440; padding: 10px; background: #1d2322; backface-visibility: hidden; } /* the plastic holder */
 .lanyard-print { position: relative; height: 100%; overflow: hidden; border-radius: 17px; border: 1px solid #eff6f459; background: radial-gradient(circle at 50% 60%, #28302e, #0c0f0f 70%); color: var(--fg); }
@@ -189,8 +193,8 @@ html:not(.js-cursor) #cursor { visibility: hidden; }
 @media (hover: hover) { #menu-toggle:hover .menu-slider > span::before { transform: none; } }
 @media (prefers-reduced-motion: reduce) { #menu-panel, .menu-link, #menu.open .menu-link, .menu-slider, .menu-slider > span::before { transition: none; } }
 
-/* Frosted strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the background uncut there */
-.site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #070a0ae0; backdrop-filter: blur(16px); mask: linear-gradient(#000 68%, transparent); }
+/* Dark strip behind the logo so titles scroll under it; it fades in as the hero leaves, keeping the background uncut there */
+.site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #070a0af2; mask: linear-gradient(#000 68%, transparent); }
 @supports (animation-timeline: scroll()) {
     .site-header::before { animation: fadeIn linear both; animation-timeline: scroll(); animation-range: 40svh 85svh; }
 }

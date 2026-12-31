@@ -829,10 +829,19 @@ function __OriginkitBase_CursorComponent(props: Props) {
             stage.dpr = Math.min(window.devicePixelRatio || 1, 2)
             canvas.width = Math.max(1, Math.round(stage.W * stage.dpr))
             canvas.height = Math.max(1, Math.round(stage.H * stage.dpr))
+            wake()
+        }
+        // changed from the Originkit original: the loop sleeps while nothing moves instead of redrawing the whole
+        // window forever. The pointer and a resize wake it; changed props show on the next wake
+        let raf = 0
+        let last = -1
+        const wake = () => {
+            if (raf) return
+            last = -1
+            raf = requestAnimationFrame((now) => frame(now))
         }
         const ro = new ResizeObserver(resize)
         ro.observe(root)
-        resize()
 
         const ptr: Pointer = { x: stage.W / 2, y: stage.H / 2, tx: stage.W / 2, ty: stage.H / 2, vx: 0, vy: 0, down: false, present: 0, demo: true }
         let inside = false
@@ -846,9 +855,11 @@ function __OriginkitBase_CursorComponent(props: Props) {
             idle = 0
             ptr.tx = e.offsetX
             ptr.ty = e.offsetY
+            wake()
         }
         const onLeave = () => {
             inside = false
+            wake()
         }
         const onDown = (e: PointerEvent) => {
             onMove(e)
@@ -867,8 +878,6 @@ function __OriginkitBase_CursorComponent(props: Props) {
         let fx: Effect | null = null
         let key = ""
         let clock = 0
-        let raf = 0
-        let last = -1
         const frame = (now: number) => {
             raf = requestAnimationFrame(frame)
             const dt = last < 0 ? 0 : Math.min((now - last) / 1000, 1 / 20)
@@ -902,8 +911,13 @@ function __OriginkitBase_CursorComponent(props: Props) {
             ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0)
             ctx.clearRect(0, 0, stage.W, stage.H)
             drawEffect(stage, fx, p, ptr, clock, dt * rate)
+            // at rest: arrow faded in, button up, no glyph left on screen
+            if (inside && !onCanvas && ptr.present > 0.99 && !ptr.down && !fx.parts.some((q) => q.alive)) {
+                cancelAnimationFrame(raf)
+                raf = 0
+            }
         }
-        raf = requestAnimationFrame(frame)
+        resize()
         return () => {
             cancelAnimationFrame(raf)
             ro.disconnect()

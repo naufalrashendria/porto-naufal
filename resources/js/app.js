@@ -63,10 +63,12 @@ addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') re
 addEventListener('pointercancel', releasePointer, { passive: true });
 document.documentElement.addEventListener('mouseleave', releasePointer);
 
-let running = false;
+let running = false, movedAt = 0;
 const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
 const frame = (time) => {
     lenis?.raf(time);
+    if (time - movedAt < 10) return requestAnimationFrame(frame); // 120 Hz screens: every other frame is enough here
+    movedAt = time;
     const previewBusy = movePreview();
     const lanyardBusy = moveLanyard(time);
     const orbitBusy = moveOrbit(time);
@@ -286,7 +288,7 @@ const GRAVITY = .17, SPRING = .006, SPRING_DAMPING = .018, MAX_HOP = 7.5, MAX_SW
 const STRAP_SLACK = STRAP - 2 * GRAVITY / SPRING; // unloaded length: the card's weight stretches it to exactly STRAP
 const lanyard = document.getElementById('lanyard');
 const lanyardCard = lanyard.querySelector('.lanyard-card');
-const lanyardFlip = lanyard.querySelector('.lanyard-flip'), flipButton = lanyard.querySelector('button');
+const lanyardFlip = lanyard.querySelector('.lanyard-flip'), lanyardFaces = lanyard.querySelectorAll('.lanyard-face'), flipButton = lanyard.querySelector('button');
 const strapBand = lanyard.querySelector('.strap-band'), strapEdges = lanyard.querySelectorAll('.strap-edge');
 const strapPrint = lanyard.querySelectorAll('.lanyard-strap [data-at]');
 // the band is cut into short pieces, so each can be lit by how far it is twisted
@@ -298,7 +300,7 @@ const cardTop = chain.at(-2), cardBottom = chain.at(-1);
 // degrees the card is turned, and degrees per second: a loose spring to turnTarget, so it swings past and settles
 const TURN_SPRING = 30, TURN_DAMPING = 4.2, TURN_KICK = 516, SWING_TURN = 40;
 let turn = 0, turnTarget = 0, turnSpeed = 0, peeking = false;
-let grab = null, dragged = false, lanyardAwake = false, lanyardTime = 0;
+let grab = null, dragged = false, lanyardAwake = false, lanyardVisible = false, lanyardTime = 0;
 
 // the pointer from the strap's pin, in the card's own pixels: CSS scales #lanyard to the screen
 const lanyardPointer = () => {
@@ -375,7 +377,7 @@ const drawStrap = () => {
     });
 };
 const moveLanyard = (time) => {
-    if (!lanyardAwake) return false;
+    if (!lanyardAwake || !lanyardVisible) return false;
     let target = null;
     if (grab) {
         const pointer = lanyardPointer();
@@ -390,10 +392,11 @@ const moveLanyard = (time) => {
     lanyardFlip.style.transform = `rotateY(${turn}deg)`;
     const tilt = turn - 180 * Math.round(turn / 180); // away from the side now showing, -90 to 90
     flipButton.style.transform = `rotateY(${tilt}deg)`; // one button for both sides
-    lanyardFlip.style.setProperty('--tilt', (tilt / 90).toFixed(2)); // moves the shine and darkens the card
+    lanyardFaces[Math.abs(Math.round(turn / 180)) % 2].style.setProperty('--tilt', (tilt / 90).toFixed(2)); // moves the shine and darkens the side now showing
     lanyardAwake = !!grab || Math.abs(turnSpeed) > .5 || Math.abs(turn - turnTarget) > .1 || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
     return lanyardAwake;
 };
+new IntersectionObserver(([entry]) => { lanyardVisible = entry.isIntersecting; if (lanyardVisible) wake(); }).observe(document.getElementById('top'));
 const wakeLanyard = () => { lanyardAwake = true; wake(); };
 const turnLanyard = (target, kick) => {
     turnSpeed += Math.sign(target - turnTarget) * kick;
@@ -428,7 +431,7 @@ lanyardCard.addEventListener('click', (event) => {
     turnLanyard(flipped ? (peeking ? turnTarget : 180 * side) : 0, TURN_KICK);
     peeking = false;
     flipButton.setAttribute('aria-pressed', flipped);
-    lanyardCard.querySelectorAll('.lanyard-face').forEach((face, i) => { face.inert = flipped !== (i === 1); });
+    lanyardFaces.forEach((face, i) => { face.inert = flipped !== (i === 1); });
 });
 if (!reduce) {
     // falls in from the right the first time it comes into view
@@ -458,25 +461,28 @@ const orbitItems = [...orbit.querySelectorAll('.orbit-item')];
 const orbitLines = orbit.querySelectorAll('ellipse');
 const PER_ORBIT = Math.ceil(orbitItems.length / 2), ORBIT_STEP = 360 / PER_ORBIT;
 let orbitAngle = 90, orbitSpin = 0, orbitGoal = null, orbitSpread = reduce ? 1 : 0, orbitTime = 0; // degrees, degrees per second
-let orbitVisible = false, orbitWidth = 0, orbitHeight = 0, orbitFront = null, orbitDrag = null, orbitDragged = false;
+let orbitVisible = false, orbitWidth = 0, orbitHeight = 0, orbitDisc = 0, orbitLinesAt = '', orbitFront = null, orbitDrag = null, orbitDragged = false;
 // true only after a real mouse move: a disc that glides under a resting pointer, or stays :hover after a tap, is not chosen
 let orbitHover = false;
 const orbitChosen = () => orbitItems.find((item) => item.matches(orbitHover ? ':hover, :has(:focus-visible)' : ':has(:focus-visible)'));
 
 const orbitOffset = (i) => (i % PER_ORBIT) * ORBIT_STEP + (i < PER_ORBIT ? 0 : ORBIT_STEP / 2);
 const drawOrbit = () => {
-    const disc = orbitItems[0].querySelector('.orbit-disc').offsetWidth;
     const tilt = (orbitWidth < 1000 ? 3 : 16) * Math.PI / 180; // steeper on a narrow screen makes the discs overlap
     // the largest ellipse that, once tilted, still fits the box; 42: half of the longest name, 32: the name under a disc
-    const reachX = orbitWidth / 2 - Math.max(disc * .6, 42), reachY = orbitHeight / 2 - disc * .5 - 32;
+    const reachX = orbitWidth / 2 - Math.max(orbitDisc * .6, 42), reachY = orbitHeight / 2 - orbitDisc * .5 - 32;
     const cos2 = Math.cos(tilt) ** 2, sin2 = Math.sin(tilt) ** 2;
     const rx = Math.sqrt((reachX ** 2 * cos2 - reachY ** 2 * sin2) / (cos2 - sin2));
     const ry = Math.sqrt((reachY ** 2 * cos2 - reachX ** 2 * sin2) / (cos2 - sin2));
-    orbitLines.forEach((line, i) => {
-        line.setAttribute('rx', rx * orbitSpread);
-        line.setAttribute('ry', ry * orbitSpread);
-        line.setAttribute('transform', `translate(${orbitWidth / 2} ${orbitHeight / 2}) rotate(${(i ? -tilt : tilt) * 180 / Math.PI})`);
-    });
+    const linesAt = `${orbitWidth} ${orbitHeight} ${orbitDisc} ${orbitSpread}`;
+    if (linesAt !== orbitLinesAt) { // the lines stand still once spread out: do not repaint them on every frame
+        orbitLinesAt = linesAt;
+        orbitLines.forEach((line, i) => {
+            line.setAttribute('rx', rx * orbitSpread);
+            line.setAttribute('ry', ry * orbitSpread);
+            line.setAttribute('transform', `translate(${orbitWidth / 2} ${orbitHeight / 2}) rotate(${(i ? -tilt : tilt) * 180 / Math.PI})`);
+        });
+    }
     let front = null, nearest = -2;
     orbitItems.forEach((item, i) => {
         const angle = (orbitAngle + orbitOffset(i)) * Math.PI / 180, lean = i < PER_ORBIT ? tilt : -tilt;
@@ -502,7 +508,7 @@ const moveOrbit = (time) => {
     if (!orbitVisible) return false;
     const seconds = Math.min(.05, (time - orbitTime) / 1000); // after a pause, continue instead of jumping
     orbitTime = time;
-    orbitSpread = lerp(orbitSpread, 1, 1 - Math.exp(-3 * seconds));
+    orbitSpread = orbitSpread > .999 ? 1 : lerp(orbitSpread, 1, 1 - Math.exp(-3 * seconds));
     if (orbitGoal !== null) {
         orbitAngle = reduce ? orbitGoal : lerp(orbitAngle, orbitGoal, 1 - Math.exp(-6 * seconds));
         if (Math.abs(orbitGoal - orbitAngle) < .2) orbitGoal = null;
@@ -514,7 +520,7 @@ const moveOrbit = (time) => {
     return !(reduce || motionPaused) || orbitSpread < .999 || !!orbitDrag || orbitGoal !== null || Math.abs(orbitSpin) > .1;
 };
 orbit.classList.add('orbit-ready');
-new ResizeObserver(() => { orbitWidth = orbit.clientWidth; orbitHeight = orbit.clientHeight; drawOrbit(); }).observe(orbit);
+new ResizeObserver(() => { orbitWidth = orbit.clientWidth; orbitHeight = orbit.clientHeight; orbitDisc = orbit.querySelector('.orbit-disc').offsetWidth; drawOrbit(); }).observe(orbit);
 new IntersectionObserver(([entry]) => { orbitVisible = entry.isIntersecting; if (orbitVisible) wake(); }).observe(orbit);
 orbit.addEventListener('pointerdown', (event) => {
     if (event.button || orbitDrag) return;
