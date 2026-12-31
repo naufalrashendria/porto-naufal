@@ -138,8 +138,8 @@
 </header>
 
 <main>
-    <section id="top" class="relative flex h-svh min-h-190 max-[359px]:min-h-212.5 flex-col justify-end md:min-h-170 md:justify-center overflow-hidden border-b border-[#eff6f41f]">
-        <div id="hero-background" aria-hidden="true" class="pointer-events-none absolute inset-0"></div>
+    <section id="top" class="relative flex h-svh min-h-190 max-[359px]:min-h-212.5 flex-col justify-end md:min-h-170 md:justify-center overflow-x-clip border-b border-[#eff6f41f]">
+        <div id="hero-background" aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
         <div class="relative mx-auto w-full max-w-7xl px-6 pb-10 md:px-10 md:pb-0 md:pt-20">
             {{-- Originkit Cobalt Sprite (React) is mounted here by app.js: right of the name on phones, below the card on tablets, between text and card on desktops --}}
             <div id="hero-sprite" aria-hidden="true" class="absolute right-3 -top-10 size-28 md:bottom-0 md:right-18 md:top-auto md:size-44 lg:left-122 lg:right-90 lg:h-75 lg:w-auto xl:right-102"></div>

@@ -396,7 +396,14 @@ const moveLanyard = (time) => {
     lanyardAwake = !!grab || Math.abs(turnSpeed) > .5 || Math.abs(turn - turnTarget) > .1 || Math.abs(cardTop.y - STRAP) > 1 || chain.some((p) => Math.abs(p.x) > .3 || Math.hypot(p.x - p.px, p.y - p.py) > .02);
     return lanyardAwake;
 };
-new IntersectionObserver(([entry]) => { lanyardVisible = entry.isIntersecting; if (lanyardVisible) wake(); }).observe(document.getElementById('top'));
+// the hero or the card: pulled down, the card hangs out of the hero, and before its fall it waits outside the screen
+const lanyardSeen = new Set();
+const lanyardObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => lanyardSeen[entry.isIntersecting ? 'add' : 'delete'](entry.target));
+    lanyardVisible = lanyardSeen.size > 0;
+    if (lanyardVisible) wake();
+});
+[document.getElementById('top'), lanyardCard].forEach((el) => lanyardObserver.observe(el));
 const wakeLanyard = () => { lanyardAwake = true; wake(); };
 const turnLanyard = (target, kick) => {
     turnSpeed += Math.sign(target - turnTarget) * kick;
