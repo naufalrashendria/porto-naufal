@@ -62,7 +62,7 @@
             ['SMKN 1 Kota Kediri', 'Teknik Komputer dan Jaringan', '', 'SMK', ''],
         ]],
         'experience' => ['Pengalaman', [
-            ['PT Ordo Teknologi Karya', 'Web Developer', 'Jan 2026 – Jun 2026', 'Magang',
+            ['PT Ordo Teknologi Karya', 'Web Developer', '09 Nov 2026 – 27 Feb 2027', 'Magang',
                 'Membantu tim mengembangkan aplikasi web dengan Laravel dan Tailwind. Saya membuat tampilan halaman dari desain, menghubungkannya ke database, dan memperbaiki bug. Di sini saya belajar bekerja dalam tim dan menulis kode yang mudah dilanjutkan orang lain.'],
         ]],
     ];
