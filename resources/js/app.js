@@ -94,8 +94,9 @@ if (!reduce && !coarsePointer) {
 }
 
 // Hero name: letters rise like a wave under the mouse, the closer the higher, see #hero-name in app.css
+const heroName = document.getElementById('hero-name');
 if (!reduce && !coarsePointer) {
-    const hero = document.getElementById('top'), letters = document.querySelectorAll('#hero-name .letter');
+    const hero = document.getElementById('top'), letters = heroName.querySelectorAll('.letter');
     hero.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse') return;
         const boxes = [...letters].map((letter) => letter.getBoundingClientRect()); // all reads before the writes
@@ -106,6 +107,29 @@ if (!reduce && !coarsePointer) {
         });
     }, { passive: true });
     hero.addEventListener('pointerleave', () => letters.forEach((letter) => letter.style.setProperty('--near', 0)));
+}
+
+// A click on a letter of the name scrambles that letter for a moment. Clicks on it meanwhile are ignored
+if (!reduce) {
+    heroName.addEventListener('click', (event) => {
+        const letter = event.target.closest('.letter:not(.scrambling)');
+        if (!letter) return;
+        const text = letter.textContent, end = performance.now() + 600;
+        const glyphs = text === 'I' ? '1!/' : 'ABCEFHKLNPRSTUVXYZ023456789#&'; // only narrow ones fit an I
+        letter.style.width = `${letter.getBoundingClientRect().width}px`; // the other glyphs are wider or narrower: the line must not shift
+        letter.classList.add('scrambling');
+        const step = () => {
+            if (performance.now() < end) {
+                letter.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+                setTimeout(step, 55);
+                return;
+            }
+            letter.textContent = text;
+            letter.style.width = '';
+            letter.classList.remove('scrambling');
+        };
+        step();
+    });
 }
 
 // "Tentang": the night photo shows in a circle around the mouse or finger, see .about-night in app.css

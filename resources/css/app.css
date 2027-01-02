@@ -50,6 +50,9 @@ section[id] { scroll-margin-top: 72px; }
     color: color-mix(in oklab, color-mix(in oklab, var(--accent-2) calc(var(--i) * 6.6%), var(--accent)) calc(var(--near, 0) * 100%), var(--rest, var(--fg)));
     transition: transform .8s cubic-bezier(.16,1,.3,1) calc(var(--i) * .03s), translate .45s cubic-bezier(.16,1,.3,1), color .45s;
 }
+/* clicked, see app.js: the scrambling letter stays up and lit, also on touch; quick clicks must not select the text */
+#hero-name .letter.scrambling { --near: 1 !important; }
+@media (prefers-reduced-motion: no-preference) { #hero-name .letter { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; } }
 /* second line: outlined, near the mouse the letters fill up. The dark fill lies over the stroke, which hides the lines
    where the font's shapes overlap */
 .hero-outline { --rest: var(--bg); -webkit-text-stroke: .026em var(--fg); paint-order: stroke fill; }
